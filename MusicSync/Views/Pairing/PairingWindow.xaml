@@ -12,7 +12,7 @@
         AllowsTransparency="False"
         BorderBrush="{StaticResource BorderBrush}"
         BorderThickness="1"
-        Icon="/Icon/camera_2925432.ico">
+        Icon="/Icon/app.ico">
 
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="32"

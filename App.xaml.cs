@@ -58,6 +58,9 @@ public partial class App
         // Music sync feature: LAN API the Android player downloads new songs from.
         InitializeMusicSyncFeature();
 
+        // NAS monitor: tray alerts from the NAS health report, reachable over Tailscale anywhere.
+        InitializeNasMonitorFeature();
+
         if (parsed.OpenSettings)
         {
             Dispatcher.BeginInvoke(new Action(OpenSettings));

@@ -12,7 +12,7 @@
         AllowsTransparency="False"
         BorderBrush="{StaticResource BorderBrush}"
         BorderThickness="1"
-        Icon="/Icon/camera_2925432.ico">
+        Icon="/Icon/app.ico">
 
     <Window.Resources>
         <!-- Tabs: underlined headers on the dark background, no default chrome -->

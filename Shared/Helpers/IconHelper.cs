@@ -17,7 +17,7 @@ public static class IconHelper
         try
         {
             // Try to load icon from file
-            var iconPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Icon", "camera_2925432.ico");
+            var iconPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Icon", "app.ico");
             
             if (File.Exists(iconPath))
             {
