@@ -8,7 +8,7 @@
         <UseWPF>true</UseWPF>
         <UseWindowsForms>true</UseWindowsForms>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-        <ApplicationIcon>Icon\camera_2925432.ico</ApplicationIcon>
+        <ApplicationIcon>Icon\app.ico</ApplicationIcon>
         <DefaultItemExcludes>$(DefaultItemExcludes);ScreenShotManager.Tests\**</DefaultItemExcludes>
     </PropertyGroup>
 
@@ -27,8 +27,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <Resource Include="Icon\camera_2925432.ico" />
-        <Content Include="Icon\camera_2925432.ico">
+        <Resource Include="Icon\app.ico" />
+        <Content Include="Icon\app.ico">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>
         <!-- Bundle FFmpeg/FFprobe next to the executable so no system-wide install is needed. -->

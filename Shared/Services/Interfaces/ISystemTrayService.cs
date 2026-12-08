@@ -22,5 +22,11 @@ public interface ISystemTrayService : IDisposable
     /// Used to surface live downscale progress. Must be called on the UI thread.
     /// </summary>
     void SetStatus(string? status);
+
+    /// <summary>
+    /// Shows (first call) and updates the NAS status row: a colored dot, a label, and the
+    /// current problems as its submenu. Must be called on the UI thread.
+    /// </summary>
+    void SetNasStatus(System.Drawing.Color dot, string label, System.Collections.Generic.IReadOnlyCollection<string> details);
 }
 

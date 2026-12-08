@@ -1,0 +1,57 @@
+# UGREEN NAS Docker project "tailscale-nas" (Docker > Project, folder /volume1/docker/tailscale-nas).
+# - tailscale: remote access + HTTPS. 443 -> Immich, 8443 -> NAS health report for the PC's NAS Monitor
+#   (https://<nas>.<tailnet>.ts.net:8443/status.txt). Reachable only from the tailnet.
+# - health: writes ./health/status.txt every 60 s (RAID, disk use, containers, temperatures).
+# serve.json is written at start-up because UGOS Docker does not handle compose `configs:`.
+name: tailscale-nas
+
+services:
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: tailscale
+    hostname: nas
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      TS_HOSTNAME: nas
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: 'false'
+      TS_ACCEPT_DNS: 'false'
+      TS_SERVE_CONFIG: /tmp/serve.json
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >-
+        printf '%s' '{"TCP":{"443":{"HTTPS":true},"8443":{"HTTPS":true}},"Web":{"$${TS_CERT_DOMAIN}:443":{"Handlers":{"/":{"Proxy":"http://127.0.0.1:2283"}}},"$${TS_CERT_DOMAIN}:8443":{"Handlers":{"/":{"Path":"/health"}}}}}' > /tmp/serve.json
+        && exec /usr/local/bin/containerboot
+    volumes:
+      - ./state:/var/lib/tailscale
+      - ./health:/health:ro
+    restart: always
+
+  health:
+    image: docker:cli
+    container_name: nas-health
+    network_mode: none
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        while true; do
+          {
+            echo "time $$(date +%s)"
+            awk '/^md/{n=$$1} /blocks/{print "raid", n, $$NF}' /proc/mdstat
+            df -P /data | awk 'NR==2{sub("%","",$$5); print "disk /volume1", $$5}'
+            docker ps -a --format 'container {{.Names}} {{.State}} {{.Status}}'
+            for t in /sys/class/thermal/thermal_zone*/temp; do [ -r "$$t" ] && echo "temp $$(cat "$$t")"; done
+          } > /data/status.tmp && mv /data/status.tmp /data/status.txt
+          sleep 60
+        done
+    volumes:
+      - ./health:/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: always

@@ -38,6 +38,13 @@ public class AppSettings
     /// </summary>
     public string MusicBackupFolder { get; set; } = string.Empty;
 
+    /// <summary>
+    /// NAS health report polled over Tailscale, e.g. https://&lt;nas&gt;.&lt;tailnet&gt;.ts.net:8443/status.txt.
+    /// Personal value: set only in config.json, never committed.
+    /// Empty = NAS monitor off. Read once at startup.
+    /// </summary>
+    public string NasStatusUrl { get; set; } = string.Empty;
+
     public string GetMusicBackupFolder() =>
         string.IsNullOrWhiteSpace(MusicBackupFolder)
             ? MusicFolder.TrimEnd('\\', '/') + " Settings"

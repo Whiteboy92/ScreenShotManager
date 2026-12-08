@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using ScreenShotManager.Shared.Helpers;
 using ScreenShotManager.Shared.Services.Interfaces;
@@ -13,6 +16,8 @@ public class SystemTrayService : ISystemTrayService
     private const string DefaultTooltip = "ScreenShotManager - Screenshot Tool";
 
     private NotifyIcon? notifyIcon;
+    private ToolStripMenuItem? pauseItem;
+    private ToolStripMenuItem? nasItem;
 
     public event EventHandler? OpenSettingsRequested;
     public event EventHandler? OpenSaveFolderRequested;
@@ -50,7 +55,7 @@ public class SystemTrayService : ISystemTrayService
             (_, _) => PairPhoneRequested?.Invoke(this, EventArgs.Empty));
         contextMenu.Items.Add(new ToolStripSeparator());
         
-        var pauseItem = CreatePauseMenuItem();
+        pauseItem = CreatePauseMenuItem();
         contextMenu.Items.Add(pauseItem);
         
         contextMenu.Items.Add(new ToolStripSeparator());
@@ -101,6 +106,45 @@ public class SystemTrayService : ISystemTrayService
         }
 
         notifyIcon.Text = text;
+    }
+
+    public void SetNasStatus(Color dot, string label, IReadOnlyCollection<string> details)
+    {
+        var menu = notifyIcon?.ContextMenuStrip;
+        if (menu == null)
+        {
+            return;
+        }
+
+        if (nasItem == null)
+        {
+            // Own group right above "Pause Hotkey"; only appears when the NAS monitor is on.
+            nasItem = new ToolStripMenuItem();
+            var index = menu.Items.IndexOf(pauseItem!);
+            menu.Items.Insert(index, nasItem);
+            menu.Items.Insert(index + 1, new ToolStripSeparator());
+        }
+
+        var oldImage = nasItem.Image;
+        nasItem.Image = CreateDot(dot);
+        oldImage?.Dispose();
+        nasItem.Text = label;
+
+        nasItem.DropDownItems.Clear();
+        foreach (var detail in details)
+        {
+            nasItem.DropDownItems.Add(new ToolStripMenuItem(detail) { Enabled = false });
+        }
+    }
+
+    private static Bitmap CreateDot(Color color)
+    {
+        var bitmap = new Bitmap(16, 16);
+        using var g = Graphics.FromImage(bitmap);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        using var brush = new SolidBrush(color);
+        g.FillEllipse(brush, 3, 3, 10, 10);
+        return bitmap;
     }
 
     public void Dispose()
