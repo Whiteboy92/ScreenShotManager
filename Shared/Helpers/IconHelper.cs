@@ -21,7 +21,8 @@ public static class IconHelper
             
             if (File.Exists(iconPath))
             {
-                return new Icon(iconPath);
+                // Ask for the tray size so Windows picks the matching frame (16/20/24) instead of shrinking 32px
+                return new Icon(iconPath, System.Windows.Forms.SystemInformation.SmallIconSize);
             }
             
             // Fallback: create simple icon programmatically
@@ -33,6 +34,27 @@ public static class IconHelper
         }
     }
     
+    /// <summary>
+    /// Loads one of the app's icon PNGs (Assets/Icons) as a WinForms image for the tray menu.
+    /// Returns null if the resource is missing so the menu still works without it.
+    /// </summary>
+    public static Image? LoadMenuImage(string name)
+    {
+        try
+        {
+            var info = System.Windows.Application.GetResourceStream(
+                new Uri($"pack://application:,,,/Assets/Icons/{name}.png", UriKind.Absolute));
+            if (info == null) return null;
+            using var stream = info.Stream;
+            using var source = new Bitmap(stream);
+            return new Bitmap(source); // copy so the stream can close
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+    }
+
     private static Icon CreateFallbackIcon()
     {
         var bitmap = new Bitmap(32, 32);

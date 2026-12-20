@@ -26,7 +26,7 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <components:CustomTitleBar Grid.Row="0" Title="🎵 Pair Phone"/>
+        <components:CustomTitleBar Grid.Row="0" Title="Pair Phone"/>
 
         <StackPanel Grid.Row="1" Margin="25,15,25,25">
             <TextBlock Text="Scan with the music player app"

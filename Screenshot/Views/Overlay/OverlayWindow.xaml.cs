@@ -1295,7 +1295,8 @@ public partial class OverlayWindow
         }
         
         var x = selectionBounds.X;
-        var toolbarWidth = 640;
+        AnnotationToolbar.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+        var toolbarWidth = AnnotationToolbar.DesiredSize.Width;
         
         if (x + toolbarWidth > ActualWidth)
         {
@@ -1304,7 +1305,15 @@ public partial class OverlayWindow
 
         Canvas.SetLeft(AnnotationToolbar, x);
         Canvas.SetTop(AnnotationToolbar, y);
+        if (AnnotationToolbar.Visibility == Visibility.Visible) return;
         AnnotationToolbar.Visibility = Visibility.Visible;
+
+        // Mouse-driven, so a short rise-and-fade shows where the toolbar came from.
+        var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
+        var duration = TimeSpan.FromMilliseconds(150);
+        AnnotationToolbar.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, duration) { EasingFunction = ease });
+        if (SystemParameters.ClientAreaAnimation)
+            ToolbarSlide.BeginAnimation(TranslateTransform.YProperty, new System.Windows.Media.Animation.DoubleAnimation(6, 0, duration) { EasingFunction = ease });
     }
 
     private void OnKeyDown(object sender, KeyEventArgs e)

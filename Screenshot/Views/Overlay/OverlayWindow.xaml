@@ -9,6 +9,75 @@
         WindowState="Normal"
         ResizeMode="NoResize"
         Cursor="Cross">
+    <Window.Resources>
+        <!-- Dark toolbar controls; the overlay itself never animates in (PrtSc is used too often) -->
+        <Style x:Key="ToolToggleStyle" TargetType="ToggleButton">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#E4E4E7"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="6"
+                                BorderThickness="1" BorderBrush="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#2E2E2E"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#333B82F6"/>
+                                <Setter TargetName="Bg" Property="BorderBrush" Value="#3B82F6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SwatchStyle" TargetType="Button">
+            <Setter Property="Width" Value="22"/>
+            <Setter Property="Height" Value="22"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Ellipse x:Name="Ring" Stroke="Transparent" StrokeThickness="2" Margin="-3"/>
+                            <Ellipse Fill="{TemplateBinding Background}" Stroke="#55FFFFFF" StrokeThickness="1"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Ring" Property="Stroke" Value="#A1A1AA"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ToolButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style x:Key="ToolbarDivider" TargetType="Rectangle">
+            <Setter Property="Width" Value="1"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Margin" Value="6,0"/>
+            <Setter Property="Fill" Value="#3A3A3A"/>
+        </Style>
+        <Style TargetType="TextBlock" x:Key="ToolbarLabel">
+            <Setter Property="Foreground" Value="#A1A1AA"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </Window.Resources>
             <Grid x:Name="RootGrid">
                 <!-- Frozen screen background -->
                 <Image x:Name="FrozenScreenImage" 
@@ -77,107 +146,79 @@
             
             <!-- Annotation toolbar -->
             <Border x:Name="AnnotationToolbar"
-                    Background="#F0F0F0"
-                    BorderBrush="Gray"
+                    Background="#242424"
+                    BorderBrush="#3A3A3A"
                     BorderThickness="1"
-                    CornerRadius="4"
-                    Padding="8"
+                    CornerRadius="10"
+                    Padding="6"
+                    Cursor="Arrow"
+                    TextElement.Foreground="#E4E4E7"
                     Visibility="Collapsed">
                 <Border.Effect>
-                    <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="2" Opacity="0.3"/>
+                    <DropShadowEffect Color="Black" BlurRadius="16" ShadowDepth="4" Opacity="0.35"/>
                 </Border.Effect>
+                <Border.RenderTransform><TranslateTransform x:Name="ToolbarSlide"/></Border.RenderTransform>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <!-- Brush toggle -->
-                    <ToggleButton x:Name="BrushToggle" Width="36" Height="36" Margin="2"
-                                  ToolTip="Draw (D)" Background="White" BorderBrush="Gray">
-                        <TextBlock Text="🖌️" FontSize="18"/>
+                    <ToggleButton x:Name="BrushToggle" Style="{StaticResource ToolToggleStyle}" ToolTip="Draw (D)">
+                        <Image Source="/Assets/Icons/brush.png" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </ToggleButton>
+                    <ToggleButton x:Name="TextToggle" Style="{StaticResource ToolToggleStyle}" ToolTip="Add text (A)">
+                        <Image Source="/Assets/Icons/text.png" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality"/>
                     </ToggleButton>
 
-                    <!-- Text toggle -->
-                    <ToggleButton x:Name="TextToggle" Width="36" Height="36" Margin="2"
-                                  ToolTip="Add text (A)" Background="White" BorderBrush="Gray">
-                        <TextBlock Text="A" FontSize="18" FontWeight="Bold"/>
-                    </ToggleButton>
+                    <Rectangle Style="{StaticResource ToolbarDivider}"/>
 
-                    <Separator Width="1" Margin="4,0"/>
-                    
-                    <!-- Color picker -->
-                    <StackPanel Orientation="Horizontal" Margin="4,0">
-                        <Button x:Name="ColorRed" Width="28" Height="28" Margin="1" 
-                                Background="Red" BorderBrush="Gray" BorderThickness="1" ToolTip="Red"/>
-                        <Button x:Name="ColorGreen" Width="28" Height="28" Margin="1" 
-                                Background="LimeGreen" BorderBrush="Gray" BorderThickness="1" ToolTip="Green"/>
-                        <Button x:Name="ColorBlue" Width="28" Height="28" Margin="1" 
-                                Background="DodgerBlue" BorderBrush="Gray" BorderThickness="1" ToolTip="Blue"/>
-                        <Button x:Name="ColorYellow" Width="28" Height="28" Margin="1" 
-                                Background="Yellow" BorderBrush="Gray" BorderThickness="1" ToolTip="Yellow"/>
-                        <Button x:Name="ColorBlack" Width="28" Height="28" Margin="1" 
-                                Background="Black" BorderBrush="Gray" BorderThickness="1" ToolTip="Black"/>
-                        <Button x:Name="ColorWhite" Width="28" Height="28" Margin="1" 
-                                Background="White" BorderBrush="Black" BorderThickness="1" ToolTip="White"/>
-                        <Button x:Name="ColorCustom" Width="28" Height="28" Margin="1" 
-                                Background="White" BorderBrush="Gray" BorderThickness="2" 
-                                ToolTip="Custom color...">
-                            <TextBlock Text="🎨" FontSize="14"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="ColorRed" Style="{StaticResource SwatchStyle}" Background="Red" ToolTip="Red"/>
+                        <Button x:Name="ColorGreen" Style="{StaticResource SwatchStyle}" Background="LimeGreen" ToolTip="Green"/>
+                        <Button x:Name="ColorBlue" Style="{StaticResource SwatchStyle}" Background="DodgerBlue" ToolTip="Blue"/>
+                        <Button x:Name="ColorYellow" Style="{StaticResource SwatchStyle}" Background="Yellow" ToolTip="Yellow"/>
+                        <Button x:Name="ColorBlack" Style="{StaticResource SwatchStyle}" Background="Black" ToolTip="Black"/>
+                        <Button x:Name="ColorWhite" Style="{StaticResource SwatchStyle}" Background="White" ToolTip="White"/>
+                        <Button x:Name="ColorCustom" Style="{StaticResource SwatchStyle}" Background="#2E2E2E" ToolTip="Custom color...">
+                            <Image Source="/Assets/Icons/palette.png" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
                         </Button>
                     </StackPanel>
-                    
-                    <Separator Width="1" Margin="4,0"/>
-                    
-                    <!-- Brush size -->
-                    <StackPanel Orientation="Horizontal" Margin="4,0" VerticalAlignment="Center">
-                        <TextBlock Text="Size:" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                        <Button x:Name="BrushSizeDecrease" Content="-" Width="25" Height="25" 
-                                FontWeight="Bold" Margin="0,0,2,0"/>
-                        <Slider x:Name="BrushSizeSlider" Width="80" Minimum="1" Maximum="50" 
+
+                    <Rectangle Style="{StaticResource ToolbarDivider}"/>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Size" Style="{StaticResource ToolbarLabel}" Margin="0,0,6,0"/>
+                        <Button x:Name="BrushSizeDecrease" Content="&#x2212;" Style="{StaticResource ToolButtonStyle}" Width="28" Padding="0" ToolTip="Thinner"/>
+                        <Slider x:Name="BrushSizeSlider" Style="{StaticResource ModernSliderStyle}" Width="80" Minimum="1" Maximum="50"
                                 Value="3" VerticalAlignment="Center" TickFrequency="1"/>
-                        <Button x:Name="BrushSizeIncrease" Content="+" Width="25" Height="25" 
-                                FontWeight="Bold" Margin="2,0,4,0"/>
-                        <TextBlock x:Name="BrushSizeText" Text="3" Width="25"
-                                   VerticalAlignment="Center" Margin="0,0,0,0"/>
+                        <Button x:Name="BrushSizeIncrease" Content="+" Style="{StaticResource ToolButtonStyle}" Width="28" Padding="0" ToolTip="Thicker"/>
+                        <TextBlock x:Name="BrushSizeText" Text="3" Width="22" Style="{StaticResource ToolbarLabel}" TextAlignment="Right"/>
                     </StackPanel>
 
-                    <Separator Width="1" Margin="4,0"/>
+                    <Rectangle Style="{StaticResource ToolbarDivider}"/>
 
-                    <!-- Text size -->
-                    <StackPanel Orientation="Horizontal" Margin="4,0" VerticalAlignment="Center">
-                        <TextBlock Text="Text:" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                        <Slider x:Name="TextSizeSlider" Width="80" Minimum="8" Maximum="120"
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Text" Style="{StaticResource ToolbarLabel}" Margin="0,0,6,0"/>
+                        <Slider x:Name="TextSizeSlider" Style="{StaticResource ModernSliderStyle}" Width="80" Minimum="8" Maximum="120"
                                 Value="24" VerticalAlignment="Center" TickFrequency="1"/>
-                        <TextBlock x:Name="TextSizeText" Text="24" Width="28"
-                                   VerticalAlignment="Center" Margin="4,0,0,0"/>
+                        <TextBlock x:Name="TextSizeText" Text="24" Width="26" Style="{StaticResource ToolbarLabel}" TextAlignment="Right"/>
                     </StackPanel>
 
-                    <Separator Width="1" Margin="4,0"/>
+                    <Rectangle Style="{StaticResource ToolbarDivider}"/>
 
-                    <!-- Clear button -->
-                    <Button x:Name="ClearButton" Height="36" Margin="2" Padding="10,0"
-                            Content="Clear all" ToolTip="Clear drawings"
-                            Background="White" BorderBrush="Gray"/>
-                    
-                    <Separator Width="1" Margin="4,0"/>
-                    
-                    <!-- Save/Confirm button -->
-                    <Button x:Name="ConfirmButton" Width="80" Height="36" Margin="2"
-                            Content="Save ✅" Background="LimeGreen" Foreground="White"
-                            FontWeight="Bold" BorderBrush="DarkGreen"/>
+                    <Button x:Name="ClearButton" Content="Clear all" ToolTip="Clear drawings" Style="{StaticResource ToolButtonStyle}"/>
+                    <Button x:Name="ConfirmButton" Style="{StaticResource ModernButtonStyle}" Height="32" Padding="12,0" Margin="2" ToolTip="Save (Enter)">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Source="/Assets/Icons/check.png" Width="16" Height="16" Margin="0,0,6,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <TextBlock Text="Save" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Border>
         </Canvas>
         
         <!-- Instructions overlay -->
-        <TextBlock x:Name="InstructionsText"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Top"
-                   Margin="0,20,0,0"
-                   Foreground="White"
-                   FontSize="16"
-                   FontWeight="Bold"
-                   Text="Drag to select an area • ESC to cancel • ENTER to capture">
-            <TextBlock.Effect>
-                <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="2" Opacity="0.8"/>
-            </TextBlock.Effect>
-        </TextBlock>
+        <Border IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Top"
+                Margin="0,20,0,0" Padding="14,8" CornerRadius="8" Background="#CC000000">
+            <TextBlock x:Name="InstructionsText" Foreground="White" FontSize="14"
+                       Text="Drag to select an area  ·  Esc to cancel  ·  Enter to capture"/>
+        </Border>
     </Grid>
 </Window>
 

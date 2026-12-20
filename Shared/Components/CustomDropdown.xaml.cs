@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media.Animation;
 
 namespace ScreenShotManager.Shared.Components;
 
@@ -84,6 +85,19 @@ public partial class CustomDropdown
     {
         DropdownPopup.IsOpen = !DropdownPopup.IsOpen;
     }
+
+    // Popup drops 4px from its trigger and fades in; the chevron turns to show the open state.
+    private void DropdownPopup_Opened(object? sender, EventArgs e)
+    {
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var duration = TimeSpan.FromMilliseconds(150);
+        PopupPanel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = ease });
+        if (SystemParameters.ClientAreaAnimation)
+            PopupSlide.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, new DoubleAnimation(-4, 0, duration) { EasingFunction = ease });
+        ChevronRotate.Angle = 180;
+    }
+
+    private void DropdownPopup_Closed(object? sender, EventArgs e) => ChevronRotate.Angle = 0;
 
     private void Item_Click(object sender, MouseButtonEventArgs e)
     {

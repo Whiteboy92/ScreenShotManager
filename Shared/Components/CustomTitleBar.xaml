@@ -7,8 +7,10 @@
         <!-- Title Bar Button Style -->
         <Style x:Key="TitleBarButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="#E4E4E7"/>
             <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="10"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -20,7 +22,7 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#404040"/>
+                    <Setter Property="Background" Value="#2E2E2E"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -35,7 +37,7 @@
         </Style>
     </UserControl.Resources>
 
-    <Border Background="#000000" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+    <Border Background="#141414" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -44,11 +46,12 @@
             </Grid.ColumnDefinitions>
 
             <!-- App Icon -->
-            <TextBlock Grid.Column="0" 
-                       Text="📸" 
-                       FontSize="18" 
-                       Margin="10,0,0,0" 
-                       VerticalAlignment="Center"/>
+            <Image Grid.Column="0"
+                   Source="/Assets/Icons/app.png"
+                   Width="18" Height="18"
+                   Margin="10,0,0,0"
+                   VerticalAlignment="Center"
+                   RenderOptions.BitmapScalingMode="HighQuality"/>
             
             <!-- Title -->
             <TextBlock Grid.Column="1" 
@@ -63,19 +66,16 @@
             <!-- Window Control Buttons -->
             <StackPanel Grid.Column="2" Orientation="Horizontal" 
                         WindowChrome.IsHitTestVisibleInChrome="True">
-                <Button Name="BtnMinimize" Content="─" 
+                <Button Name="BtnMinimize" Content="&#xE921;" ToolTip="Minimize"
                         Width="45" Height="32"
-                        FontSize="14"
                         Click="BtnMinimize_Click"
                         Style="{StaticResource TitleBarButtonStyle}"/>
-                <Button Name="BtnMaximize" Content="□" 
+                <Button Name="BtnMaximize" Content="&#xE922;" ToolTip="Maximize"
                         Width="45" Height="32"
-                        FontSize="14"
                         Click="BtnMaximize_Click"
                         Style="{StaticResource TitleBarButtonStyle}"/>
-                <Button Name="BtnClose" Content="✕" 
+                <Button Name="BtnClose" Content="&#xE8BB;" ToolTip="Close"
                         Width="45" Height="32"
-                        FontSize="14"
                         Click="BtnClose_Click"
                         Style="{StaticResource CloseButtonStyle}"/>
             </StackPanel>

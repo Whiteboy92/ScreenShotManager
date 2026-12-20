@@ -5,14 +5,13 @@
     <UserControl.Resources>
         <Style x:Key="DropdownItemStyle" TargetType="Border">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderBrush" Value="#444444"/>
+            <Setter Property="BorderBrush" Value="#333333"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
             <Setter Property="Padding" Value="12,10"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#404040"/>
-                    <Setter Property="BorderBrush" Value="#4A9EFF"/>
+                    <Setter Property="Background" Value="#2E2E2E"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -21,8 +20,8 @@
     <Grid>
         <!-- Main dropdown button -->
         <Button x:Name="DropdownButton"
-                Background="#2d2d2d"
-                BorderBrush="#333333"
+                Background="#242424"
+                BorderBrush="#3A3A3A"
                 BorderThickness="1"
                 Padding="12,10"
                 Cursor="Hand"
@@ -50,16 +49,20 @@
                 <TextBlock x:Name="SelectedText" 
                            Grid.Column="0"
                            Text="PNG (Recommended)" 
-                           Foreground="#D0D0D0"
+                           Foreground="#E4E4E7"
                            FontSize="13"
                            VerticalAlignment="Center"/>
                 
-                <TextBlock Grid.Column="1" 
-                           Text="▼" 
-                           Foreground="#999999"
+                <TextBlock x:Name="Chevron" Grid.Column="1"
+                           Text="&#xE70D;"
+                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                           Foreground="#A1A1AA"
                            FontSize="10"
                            VerticalAlignment="Center"
-                           Margin="10,0,0,0"/>
+                           RenderTransformOrigin="0.5,0.5"
+                           Margin="10,0,0,0">
+                    <TextBlock.RenderTransform><RotateTransform x:Name="ChevronRotate"/></TextBlock.RenderTransform>
+                </TextBlock>
             </Grid>
             </Button.Content>
         </Button>
@@ -70,16 +73,20 @@
                Placement="Bottom"
                StaysOpen="False"
                AllowsTransparency="True"
-               PopupAnimation="Fade">
-            <Border Background="#2d2d2d"
-                    BorderBrush="#333333"
+               PopupAnimation="None"
+               Opened="DropdownPopup_Opened"
+               Closed="DropdownPopup_Closed">
+            <Border x:Name="PopupPanel"
+                    Background="#242424"
+                    BorderBrush="#3A3A3A"
                     BorderThickness="1"
-                    CornerRadius="4"
-                    Margin="0,2,0,0"
+                    CornerRadius="8"
+                    Margin="0,4,0,12"
                     MinWidth="{Binding ElementName=DropdownButton, Path=ActualWidth}">
                 <Border.Effect>
-                    <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="2" Opacity="0.5"/>
+                    <DropShadowEffect Color="Black" BlurRadius="16" ShadowDepth="4" Opacity="0.35"/>
                 </Border.Effect>
+                <Border.RenderTransform><TranslateTransform x:Name="PopupSlide"/></Border.RenderTransform>
                 
                 <StackPanel>
                     <!-- PNG Option -->
@@ -87,11 +94,11 @@
                             MouseLeftButtonUp="Item_Click" Tag="PNG">
                         <StackPanel>
                             <TextBlock Text="PNG (Recommended)" 
-                                       Foreground="#D0D0D0"
+                                       Foreground="#E4E4E7"
                                        FontSize="13"
                                        FontWeight="SemiBold"/>
                             <TextBlock Text="Lossless compression, best quality" 
-                                       Foreground="#999999"
+                                       Foreground="#A1A1AA"
                                        FontSize="11"
                                        Margin="0,2,0,0"/>
                         </StackPanel>
@@ -102,11 +109,11 @@
                             MouseLeftButtonUp="Item_Click" Tag="JPEG">
                         <StackPanel>
                             <TextBlock Text="JPEG" 
-                                       Foreground="#D0D0D0"
+                                       Foreground="#E4E4E7"
                                        FontSize="13"
                                        FontWeight="SemiBold"/>
                             <TextBlock Text="Smaller file size, lossy compression" 
-                                       Foreground="#999999"
+                                       Foreground="#A1A1AA"
                                        FontSize="11"
                                        Margin="0,2,0,0"/>
                         </StackPanel>
@@ -117,11 +124,11 @@
                             MouseLeftButtonUp="Item_Click" Tag="BMP">
                         <StackPanel>
                             <TextBlock Text="BMP" 
-                                       Foreground="#D0D0D0"
+                                       Foreground="#E4E4E7"
                                        FontSize="13"
                                        FontWeight="SemiBold"/>
                             <TextBlock Text="Uncompressed, largest file size" 
-                                       Foreground="#999999"
+                                       Foreground="#A1A1AA"
                                        FontSize="11"
                                        Margin="0,2,0,0"/>
                         </StackPanel>

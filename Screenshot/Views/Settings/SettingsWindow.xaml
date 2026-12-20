@@ -62,7 +62,7 @@
                                 <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#4A9EFF"/>
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
                                 <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -85,7 +85,7 @@
         </Grid.RowDefinitions>
 
         <!-- Custom Title Bar -->
-        <components:CustomTitleBar Grid.Row="0" Title="⚙️ Settings"/>
+        <components:CustomTitleBar Grid.Row="0" Title="Settings"/>
 
         <!-- Main Content -->
         <TabControl Grid.Row="1"
@@ -93,7 +93,8 @@
                     Style="{StaticResource SettingsTabControlStyle}">
 
             <!-- ScreenShotManager -->
-            <TabItem Header="📸 Screenshot Manager" Style="{StaticResource SettingsTabItemStyle}">
+            <TabItem Style="{StaticResource SettingsTabItemStyle}">
+                <TabItem.Header><TextBlock><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/app.png" Width="20" Height="20" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Screenshot Manager"/></TextBlock></TabItem.Header>
                 <ScrollViewer VerticalScrollBarVisibility="Hidden"
                               PanningMode="VerticalOnly"
                               CanContentScroll="False"
@@ -107,10 +108,10 @@
                                 Padding="20"
                                 Margin="0,0,0,15">
                             <StackPanel>
-                                <TextBlock Text="📁 Save Location"
+                                <TextBlock
                                            Style="{StaticResource SectionHeaderStyle}"
                                            FontSize="15"
-                                           Margin="0,0,0,10"/>
+                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/folder.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Save Location"/></TextBlock>
                                 <TextBlock Text="Default save folder for screenshots:"
                                            Style="{StaticResource LabelStyle}"/>
                                 <Grid>
@@ -139,10 +140,10 @@
                                 Padding="20"
                                 Margin="0,0,0,15">
                             <StackPanel>
-                                <TextBlock Text="📸 File Format"
+                                <TextBlock
                                            Style="{StaticResource SectionHeaderStyle}"
                                            FontSize="15"
-                                           Margin="0,0,0,10"/>
+                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/imagefile.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="File Format"/></TextBlock>
                                 <TextBlock Text="Image format for saved screenshots:"
                                            Style="{StaticResource LabelStyle}"/>
                                 <components:CustomDropdown x:Name="FileFormatDropdown"
@@ -158,10 +159,10 @@
                                 Padding="20"
                                 Margin="0,0,0,15">
                             <StackPanel>
-                                <TextBlock Text="📝 Filename Pattern"
+                                <TextBlock
                                            Style="{StaticResource SectionHeaderStyle}"
                                            FontSize="15"
-                                           Margin="0,0,0,10"/>
+                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/tag.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Filename Pattern"/></TextBlock>
                                 <TextBlock Text="Template for automatic filenames:"
                                            Style="{StaticResource LabelStyle}"/>
                                 <TextBox x:Name="FilenamePatternTextBox"
@@ -186,10 +187,10 @@
                                 Padding="20"
                                 Margin="0,0,0,15">
                             <StackPanel>
-                                <TextBlock Text="🎨 Preferences"
+                                <TextBlock
                                            Style="{StaticResource SectionHeaderStyle}"
                                            FontSize="15"
-                                           Margin="0,0,0,15"/>
+                                           Margin="0,0,0,15"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/sliders.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Preferences"/></TextBlock>
 
                                 <CheckBox x:Name="DisableDimmingCheckBox"
                                           Content="Disable screen dimming effect"
@@ -214,10 +215,10 @@
                                 CornerRadius="8"
                                 Padding="20">
                             <StackPanel>
-                                <TextBlock Text="🧹 Auto-Clean"
+                                <TextBlock
                                            Style="{StaticResource SectionHeaderStyle}"
                                            FontSize="15"
-                                           Margin="0,0,0,10"/>
+                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/broom.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Auto-Clean"/></TextBlock>
                                 <TextBlock Text="Maximum screenshots to keep (0 = unlimited):"
                                            Style="{StaticResource LabelStyle}"/>
                                 <Grid Margin="0,5,0,0">
@@ -226,6 +227,7 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <Slider x:Name="MaxHistorySlider"
+                                            Style="{StaticResource ModernSliderStyle}"
                                             Grid.Column="0"
                                             Minimum="0"
                                             Maximum="1000"
@@ -253,7 +255,8 @@
             </TabItem>
 
             <!-- Music Wave (phone sync) -->
-            <TabItem Header="🎵 Music Wave" Style="{StaticResource SettingsTabItemStyle}">
+            <TabItem Style="{StaticResource SettingsTabItemStyle}">
+                <TabItem.Header><TextBlock><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/music.png" Width="20" Height="20" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Music Wave"/></TextBlock></TabItem.Header>
                 <ScrollViewer VerticalScrollBarVisibility="Hidden"
                               PanningMode="VerticalOnly"
                               CanContentScroll="False"
@@ -267,10 +270,10 @@
                                 Padding="20"
                                 Margin="0,0,0,15">
                             <StackPanel>
-                                <TextBlock Text="📶 Music Sync"
+                                <TextBlock
                                            Style="{StaticResource SectionHeaderStyle}"
                                            FontSize="15"
-                                           Margin="0,0,0,15"/>
+                                           Margin="0,0,0,15"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/phone.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Music Sync"/></TextBlock>
                                 <CheckBox x:Name="MusicSyncEnabledCheckBox"
                                           Content="Let my phone download songs over Wi-Fi"
                                           Style="{StaticResource ModernCheckBoxStyle}"/>
@@ -290,10 +293,10 @@
                                 Padding="20"
                                 Margin="0,0,0,15">
                             <StackPanel>
-                                <TextBlock Text="🎧 Music Folder"
+                                <TextBlock
                                            Style="{StaticResource SectionHeaderStyle}"
                                            FontSize="15"
-                                           Margin="0,0,0,10"/>
+                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/headphones.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Music Folder"/></TextBlock>
                                 <TextBlock Text="Songs in this folder are copied to the phone:"
                                            Style="{StaticResource LabelStyle}"/>
                                 <Grid>
@@ -322,10 +325,10 @@
                                 Padding="20"
                                 Margin="0,0,0,15">
                             <StackPanel>
-                                <TextBlock Text="💾 Backup Folder"
+                                <TextBlock
                                            Style="{StaticResource SectionHeaderStyle}"
                                            FontSize="15"
-                                           Margin="0,0,0,10"/>
+                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/backup.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Backup Folder"/></TextBlock>
                                 <TextBlock Text="Where the phone's settings and playlists backup is saved:"
                                            Style="{StaticResource LabelStyle}"/>
                                 <Grid>
@@ -374,10 +377,10 @@
                                 CornerRadius="8"
                                 Padding="20">
                             <StackPanel>
-                                <TextBlock Text="🔌 Connection"
+                                <TextBlock
                                            Style="{StaticResource SectionHeaderStyle}"
                                            FontSize="15"
-                                           Margin="0,0,0,10"/>
+                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/plug.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Connection"/></TextBlock>
                                 <TextBlock Text="Port:"
                                            Style="{StaticResource LabelStyle}"/>
                                 <TextBox x:Name="MusicSyncPortTextBox"
@@ -396,7 +399,8 @@
             </TabItem>
 
             <!-- NAS Backup -->
-            <TabItem Header="🗄️ NAS" Style="{StaticResource SettingsTabItemStyle}">
+            <TabItem Style="{StaticResource SettingsTabItemStyle}">
+                <TabItem.Header><TextBlock><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/nas.png" Width="20" Height="20" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="NAS"/></TextBlock></TabItem.Header>
                 <ScrollViewer VerticalScrollBarVisibility="Hidden"
                               PanningMode="VerticalOnly"
                               CanContentScroll="False"
@@ -410,10 +414,10 @@
                                 Padding="20"
                                 Margin="0,0,0,15">
                             <StackPanel>
-                                <TextBlock Text="📡 NAS Monitor"
+                                <TextBlock
                                            Style="{StaticResource SectionHeaderStyle}"
                                            FontSize="15"
-                                           Margin="0,0,0,10"/>
+                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/pulse.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="NAS Monitor"/></TextBlock>
                                 <TextBlock Text="Health report address (https, empty = monitor off):"
                                            Style="{StaticResource LabelStyle}"/>
                                 <TextBox x:Name="NasStatusUrlTextBox"
@@ -434,10 +438,10 @@
                                 Padding="20"
                                 Margin="0,0,0,15">
                             <StackPanel>
-                                <TextBlock Text="🗄️ Backup Folder on the NAS"
+                                <TextBlock
                                            Style="{StaticResource SectionHeaderStyle}"
                                            FontSize="15"
-                                           Margin="0,0,0,10"/>
+                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/nas.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Backup Folder on the NAS"/></TextBlock>
                                 <TextBlock Text="Network folder to back up into (empty = backup off):"
                                            Style="{StaticResource LabelStyle}"/>
                                 <TextBox x:Name="NasBackupTargetTextBox"
@@ -459,10 +463,10 @@
                                 Padding="20"
                                 Margin="0,0,0,15">
                             <StackPanel>
-                                <TextBlock Text="📂 Folders to Back Up"
+                                <TextBlock
                                            Style="{StaticResource SectionHeaderStyle}"
                                            FontSize="15"
-                                           Margin="0,0,0,10"/>
+                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/folders.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Folders to Back Up"/></TextBlock>
                                 <TextBlock Text="Each folder is copied into the NAS folder shown after the arrow. Files deleted here stay on the NAS."
                                            Style="{StaticResource LabelStyle}"
                                            TextWrapping="Wrap"/>
@@ -492,10 +496,10 @@
                                 CornerRadius="8"
                                 Padding="20">
                             <StackPanel>
-                                <TextBlock Text="⏱️ Schedule"
+                                <TextBlock
                                            Style="{StaticResource SectionHeaderStyle}"
                                            FontSize="15"
-                                           Margin="0,0,0,10"/>
+                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/clock.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Schedule"/></TextBlock>
                                 <TextBlock Text="Runs once a day at a random hour, or as soon as the PC is on if a day was missed. With backup on, Auto-Clean only deletes screenshots already on the NAS."
                                            Style="{StaticResource LabelStyle}"
                                            TextWrapping="Wrap"/>

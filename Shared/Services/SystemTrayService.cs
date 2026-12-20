@@ -44,24 +44,29 @@ public class SystemTrayService : ISystemTrayService
 
     private ContextMenuStrip CreateContextMenu()
     {
-        var contextMenu = new ContextMenuStrip();
-        
-        contextMenu.Items.Add("📸 Take Screenshot", null, 
+        var contextMenu = new ContextMenuStrip
+        {
+            Renderer = new DarkMenuRenderer(),
+            ImageScalingSize = new Size(20, 20),
+            ShowImageMargin = true,
+        };
+
+        contextMenu.Items.Add("Take Screenshot", IconHelper.LoadMenuImage("camera"),
             (_, _) => TakeScreenshotRequested?.Invoke(this, EventArgs.Empty));
         contextMenu.Items.Add(new ToolStripSeparator());
-        contextMenu.Items.Add("Open Settings", null, 
+        contextMenu.Items.Add("Open Settings", IconHelper.LoadMenuImage("gear"),
             (_, _) => OpenSettingsRequested?.Invoke(this, EventArgs.Empty));
-        contextMenu.Items.Add("Open Save Folder", null, 
+        contextMenu.Items.Add("Open Save Folder", IconHelper.LoadMenuImage("folder"),
             (_, _) => OpenSaveFolderRequested?.Invoke(this, EventArgs.Empty));
-        contextMenu.Items.Add("🎵 Pair Phone…", null,
+        contextMenu.Items.Add("Pair Phone…", IconHelper.LoadMenuImage("phone"),
             (_, _) => PairPhoneRequested?.Invoke(this, EventArgs.Empty));
         contextMenu.Items.Add(new ToolStripSeparator());
-        
+
         pauseItem = CreatePauseMenuItem();
         contextMenu.Items.Add(pauseItem);
-        
+
         contextMenu.Items.Add(new ToolStripSeparator());
-        contextMenu.Items.Add("Exit", null, 
+        contextMenu.Items.Add("Exit", IconHelper.LoadMenuImage("power"),
             (_, _) => ExitRequested?.Invoke(this, EventArgs.Empty));
 
         return contextMenu;
@@ -69,7 +74,7 @@ public class SystemTrayService : ISystemTrayService
 
     private ToolStripMenuItem CreatePauseMenuItem()
     {
-        var pauseItem = new ToolStripMenuItem("Pause Hotkey")
+        var pauseItem = new ToolStripMenuItem("Pause Hotkey", IconHelper.LoadMenuImage("pause"))
         {
             CheckOnClick = true,
         };
@@ -182,5 +187,49 @@ public class SystemTrayService : ISystemTrayService
         }
         GC.SuppressFinalize(this);
     }
-}
 
+    /// <summary>Dark tray menu matching the app's WPF theme tokens (App.xaml).</summary>
+    private sealed class DarkMenuRenderer : ToolStripProfessionalRenderer
+    {
+        private static readonly Color Text = Color.FromArgb(0xE4, 0xE4, 0xE7);
+        private static readonly Color TextDisabled = Color.FromArgb(0xA1, 0xA1, 0xAA);
+
+        public DarkMenuRenderer() : base(new DarkColors()) => RoundedEdges = false;
+
+        protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+        {
+            e.TextColor = e.Item.Enabled ? Text : TextDisabled;
+            base.OnRenderItemText(e);
+        }
+
+        protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
+        {
+            e.ArrowColor = Text;
+            base.OnRenderArrow(e);
+        }
+    }
+
+    private sealed class DarkColors : ProfessionalColorTable
+    {
+        private static readonly Color Surface = Color.FromArgb(0x24, 0x24, 0x24);
+        private static readonly Color Hover = Color.FromArgb(0x2E, 0x2E, 0x2E);
+        private static readonly Color Stroke = Color.FromArgb(0x3A, 0x3A, 0x3A);
+        private static readonly Color Accent = Color.FromArgb(0x3B, 0x82, 0xF6);
+
+        public override Color ToolStripDropDownBackground => Surface;
+        public override Color ImageMarginGradientBegin => Surface;
+        public override Color ImageMarginGradientMiddle => Surface;
+        public override Color ImageMarginGradientEnd => Surface;
+        public override Color MenuBorder => Stroke;
+        public override Color MenuItemBorder => Hover;
+        public override Color MenuItemSelected => Hover;
+        public override Color MenuItemSelectedGradientBegin => Hover;
+        public override Color MenuItemSelectedGradientEnd => Hover;
+        public override Color SeparatorDark => Stroke;
+        public override Color SeparatorLight => Surface;
+        public override Color CheckBackground => Color.FromArgb(0x33, Accent);
+        public override Color CheckSelectedBackground => Color.FromArgb(0x55, Accent);
+        public override Color CheckPressedBackground => Color.FromArgb(0x55, Accent);
+        public override Color ButtonSelectedBorder => Accent;
+    }
+}

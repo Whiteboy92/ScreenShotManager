@@ -1,4 +1,4 @@
-# 📸 ScreenShotManager
+# <img src="Assets/Icons/app.png" width="40" alt="" /> ScreenShotManager
 
 A powerful, lightweight desktop screenshot tool for Windows built with WPF (.NET 10) that replaces the default Print Screen functionality with advanced capture and annotation features. Also bundles a one-click **Video Downscaler** that hooks into the Explorer right-click menu, a daily **NAS Backup**, a **NAS Monitor** and **Music Sync** for a paired phone.
 
@@ -49,13 +49,32 @@ After selecting a region, annotate your screenshot before saving:
 ### 🖥️ System Integration
 - **System Tray**: Runs quietly in the background
 - **Quick Access Menu**:
-  - 📸 Take Screenshot
-  - ⚙️ Open Settings
-  - 📁 Open Save Folder
+  - <img src="Assets/Icons/camera.png" width="18" alt="" /> Take Screenshot
+  - <img src="Assets/Icons/gear.png" width="18" alt="" /> Open Settings
+  - <img src="Assets/Icons/folder.png" width="18" alt="" /> Open Save Folder
+  - <img src="Assets/Icons/phone.png" width="18" alt="" /> Pair Phone…
   - ↑ NAS backup progress (only while a backup runs)
-  - ⏸️ Pause Hotkey
-  - ❌ Exit
+  - <img src="Assets/Icons/pause.png" width="18" alt="" /> Pause Hotkey
+  - <img src="Assets/Icons/power.png" width="18" alt="" /> Exit
 - **Tray Notifications**: Get notified when screenshots are captured, when a NAS backup finishes and when the NAS reports a problem
+
+### 🖌️ Look & Feel
+- **Dark theme throughout**: Settings, the annotation toolbar and the tray menu share one set of colors with a single blue accent
+- **Custom icon set**: Glossy 3D icons generated with Tripo (Nano Banana Pro, 4K, 1:1) and cut down to 64px for the app
+- **Responsive controls**: Buttons dip slightly when pressed, the format dropdown slides open from its box, the annotation toolbar fades in under your selection
+- **Instant overlay**: The PrtSc overlay itself never animates, so capturing stays immediate
+
+| <img src="Assets/Icons/app.png" width="40" alt="" /> | <img src="Assets/Icons/camera.png" width="40" alt="" /> | <img src="Assets/Icons/gear.png" width="40" alt="" /> | <img src="Assets/Icons/folder.png" width="40" alt="" /> | <img src="Assets/Icons/phone.png" width="40" alt="" /> | <img src="Assets/Icons/pause.png" width="40" alt="" /> |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| App & tray | Take screenshot | Settings | Save folder | Pair phone | Pause hotkey |
+| <img src="Assets/Icons/power.png" width="40" alt="" /> | <img src="Assets/Icons/music.png" width="40" alt="" /> | <img src="Assets/Icons/headphones.png" width="40" alt="" /> | <img src="Assets/Icons/nas.png" width="40" alt="" /> | <img src="Assets/Icons/pulse.png" width="40" alt="" /> | <img src="Assets/Icons/backup.png" width="40" alt="" /> |
+| Exit | Music Wave | Music folder | NAS | NAS monitor | Backup folder |
+| <img src="Assets/Icons/folders.png" width="40" alt="" /> | <img src="Assets/Icons/clock.png" width="40" alt="" /> | <img src="Assets/Icons/imagefile.png" width="40" alt="" /> | <img src="Assets/Icons/tag.png" width="40" alt="" /> | <img src="Assets/Icons/sliders.png" width="40" alt="" /> | <img src="Assets/Icons/broom.png" width="40" alt="" /> |
+| Folders to back up | Schedule | File format | Filename pattern | Preferences | Auto-Clean |
+| <img src="Assets/Icons/plug.png" width="40" alt="" /> | <img src="Assets/Icons/brush.png" width="40" alt="" /> | <img src="Assets/Icons/text.png" width="40" alt="" /> | <img src="Assets/Icons/palette.png" width="40" alt="" /> | <img src="Assets/Icons/check.png" width="40" alt="" /> |
+| Connection | Draw | Text | Custom color | Save |
+
+To rebuild the icons from the 4K masters in `Assets/Icons/src/` (kept out of git), run `python Assets/Icons/build_icons.py` (needs Pillow and numpy).
 
 ### 🎬 Video Downscaler (Explorer Context Menu)
 Right-click any video file in Windows Explorer and pick **"Downscale Video"** to re-encode it one resolution tier lower — no app window needed.

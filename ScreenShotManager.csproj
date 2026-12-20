@@ -28,6 +28,7 @@
 
     <ItemGroup>
         <Resource Include="Icon\app.ico" />
+        <Resource Include="Assets\Icons\*.png" />
         <Content Include="Icon\app.ico">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>
