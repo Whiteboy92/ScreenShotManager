@@ -10,7 +10,7 @@ namespace ScreenShotManager;
 
 /// <summary>
 /// "NAS Monitor" feature: tray notifications when the NAS reports a problem (RAID, disk space,
-/// containers, temperature) or stops answering. Off unless NasStatusUrl is set in config.json.
+/// containers, temperature) or stops answering. Off unless the health report address is set in Settings → NAS.
 /// </summary>
 public partial class App
 {

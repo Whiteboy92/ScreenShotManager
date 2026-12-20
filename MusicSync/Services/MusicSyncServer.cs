@@ -112,7 +112,9 @@ public sealed class MusicSyncServer : IMusicSyncServer
             }
             else
             {
-                kestrel.ListenAnyIP(port, listen => ConfigureListener(listen, certificate));
+                // IPv4 only: the phone is only ever given IPv4 addresses, and per-address limits
+                // mean little on IPv6, where one device can take any number of addresses.
+                kestrel.Listen(IPAddress.Any, port, listen => ConfigureListener(listen, certificate));
             }
         });
 
@@ -184,6 +186,27 @@ public sealed class MusicSyncServer : IMusicSyncServer
     /// on a network Windows classes as Private or Domain: café/hotel Wi-Fi also hands out private
     /// addresses, but is a Public network. One address can't hold more than a few connection slots.
     /// </summary>
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<IPAddress, DateTime> lastRejectLog = new();
+
+    /// <summary>At most one "rejected" line per address per minute, so a flood can't push useful lines out of the log.</summary>
+    private void LogRejected(IPAddress? remote, string message)
+    {
+        var key = remote ?? IPAddress.None;
+        var now = DateTime.UtcNow;
+        if (lastRejectLog.TryGetValue(key, out var last) && now - last < TimeSpan.FromMinutes(1))
+        {
+            return;
+        }
+
+        if (lastRejectLog.Count > 1000)
+        {
+            lastRejectLog.Clear(); // many different addresses: forget them rather than grow forever
+        }
+
+        lastRejectLog[key] = now;
+        Log(message);
+    }
+
     private void ConfigureListener(Microsoft.AspNetCore.Server.Kestrel.Core.ListenOptions listen, X509Certificate2 certificate)
     {
         listen.Use(next => async connection =>
@@ -192,14 +215,14 @@ public sealed class MusicSyncServer : IMusicSyncServer
             var local = (connection.LocalEndPoint as IPEndPoint)?.Address;
             if (!NetworkGuard.IsLocalNetwork(remote) || !NetworkGuard.IsLocalNetwork(local) || !IsHomeAddress(local!))
             {
-                Log($"[musicsync] rejected connection from {connection.RemoteEndPoint} to {connection.LocalEndPoint} (not a home network)");
+                LogRejected(remote, $"[musicsync] rejected connection from {connection.RemoteEndPoint} to {connection.LocalEndPoint} (not a home network)");
                 connection.Abort();
                 return;
             }
 
             if (!connections.TryEnter(remote!))
             {
-                Log($"[musicsync] rejected connection from {connection.RemoteEndPoint} (more than {MusicSyncConstants.MaxConnectionsPerAddress} open)");
+                LogRejected(remote, $"[musicsync] rejected connection from {connection.RemoteEndPoint} (more than {MusicSyncConstants.MaxConnectionsPerAddress} open)");
                 connection.Abort();
                 return;
             }
@@ -238,7 +261,9 @@ public sealed class MusicSyncServer : IMusicSyncServer
             return null;
         }
 
-        RecordAuthFailure(remote, $"wrong or missing token for {http.Request.Method} {http.Request.Path}");
+        // The path is attacker-chosen: no control characters (fake log lines) and short.
+        var path = new string(http.Request.Path.ToString().Where(c => !char.IsControl(c)).Take(100).ToArray());
+        RecordAuthFailure(remote, $"wrong or missing token for {http.Request.Method} {path}");
         return Results.Unauthorized();
     }
 

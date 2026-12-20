@@ -28,8 +28,7 @@ public sealed class FFprobeService : IFFprobeService
         // -select_streams v:0: first video stream only
         // -show_entries ...  : just width/height
         // -of json           : machine-readable
-        var args =
-            $"-v error -select_streams v:0 -show_entries stream=width,height -of json \"{filePath}\"";
+        var args = new[] { "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "json", filePath };
 
         var result = await ProcessRunner.RunAsync(tools.FFprobePath, args, cancellationToken)
             .ConfigureAwait(false);
@@ -46,7 +45,7 @@ public sealed class FFprobeService : IFFprobeService
     public async Task<TimeSpan> GetDurationAsync(
         string filePath, CancellationToken cancellationToken = default)
     {
-        var args = $"-v error -show_entries format=duration -of json \"{filePath}\"";
+        var args = new[] { "-v", "error", "-show_entries", "format=duration", "-of", "json", filePath };
 
         var result = await ProcessRunner.RunAsync(tools.FFprobePath, args, cancellationToken)
             .ConfigureAwait(false);

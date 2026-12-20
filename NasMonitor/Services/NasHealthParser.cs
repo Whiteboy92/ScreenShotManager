@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace ScreenShotManager.NasMonitor.Services;
 
@@ -14,6 +15,10 @@ public static class NasHealthParser
     public const int DiskFullPercent = 90;
     public const int HotMilliCelsius = 85_000;
     public static readonly TimeSpan MaxReportAge = TimeSpan.FromMinutes(5);
+
+    /// <summary>Limits on what a misbehaving NAS can put in the tray menu and notifications.</summary>
+    public const int MaxIssues = 20;
+    public const int MaxIssueLength = 100;
 
     public static List<string> FindIssues(string report, DateTimeOffset now)
     {
@@ -71,6 +76,10 @@ public static class NasHealthParser
             issues.Add("NAS health report is malformed");
         }
 
-        return issues;
+        return issues
+            .Select(i => i.Length > MaxIssueLength ? i[..MaxIssueLength] + "…" : i)
+            .Distinct()
+            .Take(MaxIssues)
+            .ToList();
     }
 }

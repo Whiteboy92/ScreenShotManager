@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ScreenShotManager.VideoDownscaler.Models;
 using ScreenShotManager.VideoDownscaler.Services;
 
@@ -19,12 +20,14 @@ public class FFmpegArgumentsTests
         var args = FFmpegService.BuildArguments(
             "libx264", @"C:\in dir\a.mp4", @"C:\in dir\a.downscaled.mp4", new VideoResolution(1280, 720));
 
-        Assert.StartsWith("-y ", args);
-        Assert.Contains("-i \"C:\\in dir\\a.mp4\"", args);
+        // Each path is one argument as-is; Windows quotes it, so spaces can't split it.
+        Assert.Equal("-y", args[0]);
+        Assert.Equal(@"C:\in dir\a.mp4", args[args.ToList().IndexOf("-i") + 1]);
         Assert.Contains("scale=1280:720:force_original_aspect_ratio=decrease:force_divisible_by=2", args);
-        Assert.Contains("-c:a copy", args);
-        Assert.Contains("-progress pipe:1", args);
-        Assert.EndsWith("\"C:\\in dir\\a.downscaled.mp4\"", args);
+        var joined = string.Join(' ', args);
+        Assert.Contains("-c:a copy", joined);
+        Assert.Contains("-progress pipe:1", joined);
+        Assert.Equal(@"C:\in dir\a.downscaled.mp4", args[^1]);
     }
 
     [Theory]
@@ -36,7 +39,7 @@ public class FFmpegArgumentsTests
     public void BuildArguments_selects_encoder_flags(string encoder, string expected)
     {
         var args = FFmpegService.BuildArguments(encoder, "i.mp4", "o.mp4", new VideoResolution(640, 360));
-        Assert.Contains(expected, args);
+        Assert.Contains(expected, string.Join(' ', args));
     }
 
     [Fact]

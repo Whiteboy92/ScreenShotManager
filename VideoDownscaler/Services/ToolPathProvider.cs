@@ -5,9 +5,7 @@ using ScreenShotManager.VideoDownscaler.Services.Interfaces;
 namespace ScreenShotManager.VideoDownscaler.Services;
 
 /// <summary>
-/// Locates the bundled FFmpeg/FFprobe binaries. Probes the app base directory first
-/// (publish/output layout) then walks up a few parents to find the repo <c>Tools\</c>
-/// folder during development.
+/// Locates the bundled FFmpeg/FFprobe binaries in the <c>Tools\</c> folder next to the exe.
 /// </summary>
 public sealed class ToolPathProvider : IToolPathProvider
 {
@@ -25,23 +23,7 @@ public sealed class ToolPathProvider : IToolPathProvider
 
     public bool ToolsAvailable => File.Exists(FFmpegPath) && File.Exists(FFprobePath);
 
-    private static string Resolve(string exeName)
-    {
-        var dir = AppContext.BaseDirectory;
-
-        // Walk up: output dir, then bin\Debug\netX -> project root during development.
-        for (var i = 0; i < 6 && dir != null; i++)
-        {
-            var candidate = Path.Combine(dir, ToolsFolder, exeName);
-            if (File.Exists(candidate))
-            {
-                return candidate;
-            }
-
-            dir = Path.GetDirectoryName(dir.TrimEnd(Path.DirectorySeparatorChar));
-        }
-
-        // Fall back to the expected output location even if missing, so callers get a clear path.
-        return Path.Combine(AppContext.BaseDirectory, ToolsFolder, exeName);
-    }
+    // Only next to the exe: never parent folders, which other local accounts may be able to write
+    // (e.g. C:\Tools). The build copies Tools\ to the output folder, so this works in development too.
+    private static string Resolve(string exeName) => Path.Combine(AppContext.BaseDirectory, ToolsFolder, exeName);
 }

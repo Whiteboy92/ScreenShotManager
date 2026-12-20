@@ -20,6 +20,23 @@ public static class FileHelper
     }
 
     /// <summary>
+    /// <paramref name="path"/> if no file has it yet, else the first free "name_1.ext", "name_2.ext"...
+    /// </summary>
+    public static string GetFreePath(string path)
+    {
+        var dir = Path.GetDirectoryName(path) ?? "";
+        var name = Path.GetFileNameWithoutExtension(path);
+        var ext = Path.GetExtension(path);
+        var candidate = path;
+        for (var i = 1; File.Exists(candidate); i++)
+        {
+            candidate = Path.Combine(dir, $"{name}_{i}{ext}");
+        }
+
+        return candidate;
+    }
+
+    /// <summary>
     /// Checks if a file extension is an image file
     /// </summary>
     public static bool IsImageFile(string extension)

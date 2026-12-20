@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace ScreenShotManager.Screenshot.Models;
 
@@ -17,6 +19,9 @@ public class AppSettings
     public string FilenamePattern { get; set; } = "Screenshot_{date}_{time}";
     public bool DisableDimming { get; set; }
     public bool StartOnLogin { get; set; }
+
+    /// <summary>Screenshots skip Windows clipboard history (Win+V) and cloud clipboard.</summary>
+    public bool KeepScreenshotsOutOfClipboardHistory { get; set; }
     public int MaxAutoSaveHistory { get; set; } = 100;
 
     // Music Sync (LAN API the Android player pulls new songs from).
@@ -40,10 +45,38 @@ public class AppSettings
 
     /// <summary>
     /// NAS health report polled over Tailscale, e.g. https://&lt;nas&gt;.&lt;tailnet&gt;.ts.net:8443/status.txt.
-    /// Personal value: set only in config.json, never committed.
+    /// Personal value: set in Settings → NAS (stored in config.json), never committed.
     /// Empty = NAS monitor off. Read once at startup.
     /// </summary>
     public string NasStatusUrl { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Folder on the NAS that backups are copied into, e.g. \\nas\Backup. Its login is kept by
+    /// Windows (Credential Manager), never by this app. Empty = NAS backup off.
+    /// </summary>
+    public string NasBackupTarget { get; set; } = string.Empty;
+
+    /// <summary>
+    /// NAS folder name (inside <see cref="NasBackupTarget"/>) → local folder copied into it.
+    /// Null = screenshots → "ScreenShots backup", Music Wave backup → "Music Wave backup".
+    /// </summary>
+    public Dictionary<string, string>? NasBackupFolders { get; set; }
+
+    /// <summary>Start time of the last backup that finished without errors.</summary>
+    public DateTime? LastNasBackup { get; set; }
+
+    public Dictionary<string, string> GetNasBackupFolders() =>
+        NasBackupFolders ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["ScreenShots backup"] = SaveFolder,
+            ["Music Wave backup"] = GetMusicBackupFolder(),
+        };
+
+    /// <summary>True when screenshots go to the NAS, so auto-clean must not delete ones not copied yet.</summary>
+    public bool BacksUpScreenshotsToNas() =>
+        !string.IsNullOrWhiteSpace(NasBackupTarget)
+        && GetNasBackupFolders().Values.Any(f => string.Equals(
+            Path.TrimEndingDirectorySeparator(f), Path.TrimEndingDirectorySeparator(SaveFolder), StringComparison.OrdinalIgnoreCase));
 
     public string GetMusicBackupFolder() =>
         string.IsNullOrWhiteSpace(MusicBackupFolder)
@@ -53,10 +86,12 @@ public class AppSettings
     public string GetFileName()
     {
         var now = DateTime.Now;
-        return FilenamePattern
+        var name = FilenamePattern
             .Replace("{date}", now.ToString("yyyy-MM-dd"))
             .Replace("{time}", now.ToString("HH-mm-ss"))
             + "." + FileFormat.ToLower();
+        // No \ / : etc.: the name must stay a file inside the save folder.
+        return string.Concat(name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
     }
 }
 

@@ -196,13 +196,14 @@
                                           Style="{StaticResource ModernCheckBoxStyle}"
                                           Margin="0,0,0,12"/>
 
+                                <CheckBox x:Name="ClipboardHistoryCheckBox"
+                                          Content="Keep screenshots out of clipboard history (Win+V)"
+                                          Style="{StaticResource ModernCheckBoxStyle}"
+                                          Margin="0,0,0,12"/>
+
                                 <CheckBox x:Name="StartOnLoginCheckBox"
                                           Content="Start ScreenShotManager on Windows login"
                                           Style="{StaticResource ModernCheckBoxStyle}"/>
-                                <TextBlock Text="(Requires administrator privileges)"
-                                           FontSize="11"
-                                           Foreground="{StaticResource TextSecondaryBrush}"
-                                           Margin="32,5,0,0"/>
                             </StackPanel>
                         </Border>
 
@@ -388,6 +389,126 @@
                                            TextWrapping="Wrap"
                                            Foreground="{StaticResource TextSecondaryBrush}"
                                            Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- NAS Backup -->
+            <TabItem Header="🗄️ NAS" Style="{StaticResource SettingsTabItemStyle}">
+                <ScrollViewer VerticalScrollBarVisibility="Hidden"
+                              PanningMode="VerticalOnly"
+                              CanContentScroll="False"
+                              PreviewMouseWheel="ScrollViewer_PreviewMouseWheel">
+                    <StackPanel>
+                        <!-- Health monitor -->
+                        <Border Background="{StaticResource CardBackgroundBrush}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="20"
+                                Margin="0,0,0,15">
+                            <StackPanel>
+                                <TextBlock Text="🩺 NAS Monitor"
+                                           Style="{StaticResource SectionHeaderStyle}"
+                                           FontSize="15"
+                                           Margin="0,0,0,10"/>
+                                <TextBlock Text="Health report address (https, empty = monitor off):"
+                                           Style="{StaticResource LabelStyle}"/>
+                                <TextBox x:Name="NasStatusUrlTextBox"
+                                         Style="{StaticResource ModernTextBoxStyle}"/>
+                                <TextBlock Text="For example https://&lt;nas&gt;.&lt;tailnet&gt;.ts.net:8443/status.txt. Applies after the app restarts."
+                                           FontSize="11"
+                                           TextWrapping="Wrap"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Target -->
+                        <Border Background="{StaticResource CardBackgroundBrush}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="20"
+                                Margin="0,0,0,15">
+                            <StackPanel>
+                                <TextBlock Text="🗄️ Backup Folder on the NAS"
+                                           Style="{StaticResource SectionHeaderStyle}"
+                                           FontSize="15"
+                                           Margin="0,0,0,10"/>
+                                <TextBlock Text="Network folder to back up into (empty = backup off):"
+                                           Style="{StaticResource LabelStyle}"/>
+                                <TextBox x:Name="NasBackupTargetTextBox"
+                                         Style="{StaticResource ModernTextBoxStyle}"/>
+                                <TextBlock x:Name="NasBackupTargetHint"
+                                           Text="Use the NAS's Tailscale address, e.g. \\&lt;nas&gt;.&lt;tailnet&gt;.ts.net\personal_folder. Open it once in Explorer and tick “Remember my credentials” — the password stays in Windows, not in this app."
+                                           FontSize="11"
+                                           TextWrapping="Wrap"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Folders -->
+                        <Border Background="{StaticResource CardBackgroundBrush}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="20"
+                                Margin="0,0,0,15">
+                            <StackPanel>
+                                <TextBlock Text="📂 Folders to Back Up"
+                                           Style="{StaticResource SectionHeaderStyle}"
+                                           FontSize="15"
+                                           Margin="0,0,0,10"/>
+                                <TextBlock Text="Each folder is copied into the NAS folder shown after the arrow. Files deleted here stay on the NAS."
+                                           Style="{StaticResource LabelStyle}"
+                                           TextWrapping="Wrap"/>
+                                <ListBox x:Name="NasBackupFoldersList"
+                                         MinHeight="80"
+                                         Background="{StaticResource BackgroundBrush}"
+                                         Foreground="{StaticResource TextBrush}"
+                                         BorderBrush="{StaticResource BorderBrush}"
+                                         Padding="4"
+                                         Margin="0,0,0,10"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="AddNasBackupFolderButton"
+                                            Content="Add..."
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Margin="0,0,10,0"/>
+                                    <Button x:Name="RemoveNasBackupFolderButton"
+                                            Content="Remove"
+                                            Style="{StaticResource SecondaryButtonStyle}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Status -->
+                        <Border Background="{StaticResource CardBackgroundBrush}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="20">
+                            <StackPanel>
+                                <TextBlock Text="⏱️ Schedule"
+                                           Style="{StaticResource SectionHeaderStyle}"
+                                           FontSize="15"
+                                           Margin="0,0,0,10"/>
+                                <TextBlock Text="Runs once a day at a random hour, or as soon as the PC is on if a day was missed. With backup on, Auto-Clean only deletes screenshots already on the NAS."
+                                           Style="{StaticResource LabelStyle}"
+                                           TextWrapping="Wrap"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                    <Button x:Name="NasBackupNowButton"
+                                            Content="Back up now"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Margin="0,0,15,0"/>
+                                    <TextBlock x:Name="NasBackupStatusText"
+                                               VerticalAlignment="Center"
+                                               TextWrapping="Wrap"
+                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                </StackPanel>
                             </StackPanel>
                         </Border>
                     </StackPanel>

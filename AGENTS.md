@@ -20,6 +20,7 @@ WPF desktop app (.NET 8, Windows-only) that replaces the Print Screen key with a
 - `Screenshot/` (`ScreenShotManager.Screenshot.*`) — region capture, overlay, settings.
 - `VideoDownscaler/` (`ScreenShotManager.VideoDownscaler.*`) — Explorer "Downscale Video" flow.
 - `VolumeManager/` (`ScreenShotManager.VolumeManager.*`) — microphone volume forcing.
+- `NasBackup/` (`ScreenShotManager.NasBackup.*`) — daily robocopy of chosen folders to a NAS share (additive, never deletes); auto-clean keeps screenshots newer than the last good backup.
 - `Shared/` (`ScreenShotManager.Shared.*`) — cross-feature `Helpers/`, `Converters/`, `Components/`, and the tray (`SystemTrayService`).
 - Root (`ScreenShotManager`) — `App` (incl. partial `VideoDownscaler/App.Downscale.cs`), `MainWindow`. Each feature keeps `Services/` + `Services/Interfaces/`.
 
@@ -34,7 +35,7 @@ WPF desktop app (.NET 8, Windows-only) that replaces the Print Screen key with a
 
 **Overlay flow** (`Screenshot/Views/Overlay/OverlayWindow`): Spans all monitors via `SystemParameters.VirtualScreen*`. Uses four dim rectangles around the selection (not a clipping path). Annotation draws `Polyline` strokes on a separate canvas, composited via `RenderTargetBitmap` + `VisualBrush` at save time.
 
-**Settings window** (`Screenshot/Views/Settings/SettingsWindow`): Auto-saves on every change. "Start on login" triggers UAC elevation by relaunching the process with `runas` verb and `/settings` arg.
+**Settings window** (`Screenshot/Views/Settings/SettingsWindow`): Auto-saves on every change. "Start on login" writes the per-user `HKCU\...\Run` key; the app never elevates.
 
 ## Conventions
 

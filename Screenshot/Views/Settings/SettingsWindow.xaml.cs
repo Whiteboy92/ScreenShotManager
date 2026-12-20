@@ -1,6 +1,7 @@
 using System;
-using System.Diagnostics;
-using System.Security.Principal;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Forms;
 using ScreenShotManager.Screenshot.Models;
@@ -13,8 +14,10 @@ public partial class SettingsWindow
 {
     private readonly ISettingsService settingsService;
     private readonly AppSettings settings;
+    private readonly Func<Task<string?>>? backUpNow;
 
-    public SettingsWindow(ISettingsService settingsService, AppSettings settings)
+    /// <param name="backUpNow">Runs a NAS backup now; returns null on success or the error. Null = feature unavailable.</param>
+    public SettingsWindow(ISettingsService settingsService, AppSettings settings, Func<Task<string?>>? backUpNow = null)
     {
         try
         {
@@ -22,6 +25,7 @@ public partial class SettingsWindow
             
             this.settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
             this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            this.backUpNow = backUpNow;
             
             LoadSettings();
             SetupEventHandlers();
@@ -41,6 +45,8 @@ public partial class SettingsWindow
         MaxHistorySlider.ValueChanged += OnMaxHistoryChanged;
         DisableDimmingCheckBox.Checked += (_, _) => SaveDisableDimming(true);
         DisableDimmingCheckBox.Unchecked += (_, _) => SaveDisableDimming(false);
+        ClipboardHistoryCheckBox.Checked += (_, _) => SaveClipboardHistory(true);
+        ClipboardHistoryCheckBox.Unchecked += (_, _) => SaveClipboardHistory(false);
         StartOnLoginCheckBox.Checked += OnStartOnLoginChecked;
         StartOnLoginCheckBox.Unchecked += OnStartOnLoginUnchecked;
         MusicSyncEnabledCheckBox.Checked += (_, _) => SaveMusicSyncEnabled(true);
@@ -49,6 +55,11 @@ public partial class SettingsWindow
         MusicSyncPortTextBox.TextChanged += OnMusicSyncPortChanged;
         BrowseMusicBackupFolderButton.Click += OnBrowseMusicBackupFolderClick;
         ResetMusicBackupFolderButton.Click += OnResetMusicBackupFolderClick;
+        NasStatusUrlTextBox.TextChanged += OnNasStatusUrlChanged;
+        NasBackupTargetTextBox.TextChanged += OnNasBackupTargetChanged;
+        AddNasBackupFolderButton.Click += OnAddNasBackupFolderClick;
+        RemoveNasBackupFolderButton.Click += OnRemoveNasBackupFolderClick;
+        NasBackupNowButton.Click += OnNasBackupNowClick;
     }
 
     private void ScrollViewer_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
@@ -80,10 +91,17 @@ public partial class SettingsWindow
             FilenamePatternTextBox.Text = settings.FilenamePattern;
             DisableDimmingCheckBox.IsChecked = settings.DisableDimming;
             StartOnLoginCheckBox.IsChecked = settings.StartOnLogin;
+            ClipboardHistoryCheckBox.IsChecked = settings.KeepScreenshotsOutOfClipboardHistory;
             MaxHistorySlider.Value = settings.MaxAutoSaveHistory;
             MusicSyncEnabledCheckBox.IsChecked = settings.MusicSyncEnabled;
             MusicFolderTextBox.Text = settings.MusicFolder;
             MusicSyncPortTextBox.Text = settings.MusicSyncPort.ToString();
+
+            NasStatusUrlTextBox.Text = settings.NasStatusUrl;
+            NasBackupTargetTextBox.Text = settings.NasBackupTarget;
+            ShowNasBackupFolders();
+            NasBackupNowButton.IsEnabled = backUpNow != null;
+            UpdateNasBackupStatus();
 
             UpdateMusicBackupFolder();
             UpdateMaxHistoryText();
@@ -103,6 +121,12 @@ public partial class SettingsWindow
     private void UpdateFilenamePreview()
     {
         var pattern = FilenamePatternTextBox.Text;
+        if (pattern.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        {
+            FilenamePreview.Text = "Characters like \\ / : * ? \" < > | are saved as _";
+            return;
+        }
+
         var example = pattern
             .Replace("{date}", DateTime.Now.ToString("yyyy-MM-dd"))
             .Replace("{time}", DateTime.Now.ToString("HH-mm-ss"));
@@ -164,6 +188,19 @@ public partial class SettingsWindow
         catch (Exception ex)
         {
             ShowError($"Failed to save dimming setting: {ex.Message}");
+        }
+    }
+
+    private void SaveClipboardHistory(bool keepOut)
+    {
+        try
+        {
+            settings.KeepScreenshotsOutOfClipboardHistory = keepOut;
+            settingsService.Save(settings);
+        }
+        catch (Exception ex)
+        {
+            ShowError($"Failed to save clipboard setting: {ex.Message}");
         }
     }
 
@@ -277,6 +314,138 @@ public partial class SettingsWindow
         }
     }
 
+    private void UpdateNasBackupStatus(string? error = null)
+    {
+        NasBackupStatusText.Text = error != null
+            ? $"Failed: {error}"
+            : settings.LastNasBackup is { } last
+                ? $"Last backup: {last:g}"
+                : "Not backed up yet.";
+    }
+
+    private void OnNasStatusUrlChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        var url = NasStatusUrlTextBox.Text.Trim();
+        // Same rule the monitor applies at start-up: empty (off) or a full https address.
+        if (url.Length > 0 && !(Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps))
+        {
+            return;
+        }
+
+        try
+        {
+            settings.NasStatusUrl = url;
+            settingsService.Save(settings);
+        }
+        catch (Exception ex)
+        {
+            ShowError($"Failed to save NAS monitor address: {ex.Message}");
+        }
+    }
+
+    private void OnNasBackupTargetChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        var target = NasBackupTargetTextBox.Text.Trim();
+        var valid = target.Length == 0 || ScreenShotManager.NasBackup.Services.NasBackupService.IsTailscalePath(target);
+        NasBackupTargetHint.Foreground = valid
+            ? (System.Windows.Media.Brush)FindResource("TextSecondaryBrush")
+            : System.Windows.Media.Brushes.IndianRed;
+        if (!valid)
+        {
+            return; // not saved: see the hint under the box
+        }
+
+        try
+        {
+            settings.NasBackupTarget = target;
+            settingsService.Save(settings);
+        }
+        catch (Exception ex)
+        {
+            ShowError($"Failed to save NAS folder: {ex.Message}");
+        }
+    }
+
+    /// <summary>One line per folder: "local folder → NAS folder name"; Tag holds the NAS name.</summary>
+    private void ShowNasBackupFolders()
+    {
+        NasBackupFoldersList.ItemsSource = settings.GetNasBackupFolders()
+            .Select(p => new System.Windows.Controls.ListBoxItem { Content = $"{p.Value}  →  {p.Key}", Tag = p.Key })
+            .ToList();
+    }
+
+    private void SaveNasBackupFolders(System.Collections.Generic.Dictionary<string, string> folders)
+    {
+        try
+        {
+            settings.NasBackupFolders = folders;
+            settingsService.Save(settings);
+            ShowNasBackupFolders();
+        }
+        catch (Exception ex)
+        {
+            ShowError($"Failed to save backup folders: {ex.Message}");
+        }
+    }
+
+    private void OnAddNasBackupFolderClick(object sender, RoutedEventArgs e)
+    {
+        var dialog = new FolderBrowserDialog { Description = "Select a folder to back up to the NAS" };
+        if (dialog.ShowDialog() != System.Windows.Forms.DialogResult.OK || string.IsNullOrEmpty(dialog.SelectedPath))
+        {
+            return;
+        }
+
+        var folder = Path.TrimEndingDirectorySeparator(dialog.SelectedPath);
+        var name = Path.GetFileName(folder);
+        var folders = new System.Collections.Generic.Dictionary<string, string>(settings.GetNasBackupFolders(), StringComparer.OrdinalIgnoreCase);
+        // An added folder lands in <NAS folder>\<its name>, so names must differ (and a drive root has none).
+        if (string.IsNullOrEmpty(name))
+        {
+            ShowError("Pick a folder, not a whole drive.");
+            return;
+        }
+        if (folders.ContainsKey(name))
+        {
+            ShowError($"The NAS already gets a folder named \"{name}\". Two folders with the same name would mix on the NAS.");
+            return;
+        }
+
+        folders[name] = folder;
+        SaveNasBackupFolders(folders);
+    }
+
+    private void OnRemoveNasBackupFolderClick(object sender, RoutedEventArgs e)
+    {
+        if (NasBackupFoldersList.SelectedItem is not System.Windows.Controls.ListBoxItem { Tag: string nasName })
+        {
+            return;
+        }
+
+        var folders = new System.Collections.Generic.Dictionary<string, string>(settings.GetNasBackupFolders(), StringComparer.OrdinalIgnoreCase);
+        folders.Remove(nasName);
+        SaveNasBackupFolders(folders);
+    }
+
+    private async void OnNasBackupNowClick(object sender, RoutedEventArgs e)
+    {
+        if (backUpNow == null)
+        {
+            return;
+        }
+
+        NasBackupNowButton.IsEnabled = false;
+        NasBackupStatusText.Text = "Backing up…";
+        try
+        {
+            UpdateNasBackupStatus(await backUpNow());
+        }
+        finally
+        {
+            NasBackupNowButton.IsEnabled = true;
+        }
+    }
+
     private void OnBrowseFolderClick(object sender, RoutedEventArgs e)
     {
         try
@@ -308,15 +477,7 @@ public partial class SettingsWindow
     {
         try
         {
-            if (!IsRunningAsAdministrator())
-            {
-                StartOnLoginCheckBox.IsChecked = false;
-                
-                RestartAsAdministrator();
-                e.Handled = true;
-                return;
-            }
-            
+            // HKCU\...\Run is per-user: no admin needed, so the app never has to run elevated.
             settings.StartOnLogin = true;
             settingsService.SetStartupRegistry(true);
             settingsService.Save(settings);
@@ -327,7 +488,7 @@ public partial class SettingsWindow
             ShowError($"Error enabling startup option: {ex.Message}");
         }
     }
-    
+
     private void OnStartOnLoginUnchecked(object sender, RoutedEventArgs e)
     {
         try
@@ -342,50 +503,6 @@ public partial class SettingsWindow
         }
     }
     
-    private bool IsRunningAsAdministrator()
-    {
-        try
-        {
-            var identity = WindowsIdentity.GetCurrent();
-            var principal = new WindowsPrincipal(identity);
-            return principal.IsInRole(WindowsBuiltInRole.Administrator);
-        }
-        catch
-        {
-            return false;
-        }
-    }
-    
-    private void RestartAsAdministrator()
-    {
-        try
-        {
-            var processInfo = new ProcessStartInfo
-            {
-                FileName = Process.GetCurrentProcess().MainModule?.FileName ?? "ScreenShotManager.exe",
-                UseShellExecute = true,
-                Verb = "runas",
-                Arguments = "/settings",
-            };
-            
-            Process.Start(processInfo);
-            
-            System.Windows.Application.Current.Shutdown();
-        }
-        catch (System.ComponentModel.Win32Exception)
-        {
-            MessageBox.Show(
-                "Administrator privileges were not granted. The 'Start on Windows login' option cannot be enabled.",
-                "Access Denied",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-        }
-        catch (Exception ex)
-        {
-            ShowError($"Failed to restart as administrator: {ex.Message}");
-        }
-    }
-
     private void ShowError(string message)
     {
         MessageBox.Show(message, "Error",

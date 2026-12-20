@@ -13,7 +13,8 @@ public interface IScreenCaptureService : IDisposable
     Bitmap CaptureRegion(int x, int y, int width, int height);
     Task<Bitmap> CaptureRegionAsync(int x, int y, int width, int height);
     Task SaveToFileAsync(Bitmap bitmap, string filePath, string format);
-    Task CopyToClipboardAsync(Bitmap bitmap);
+    /// <param name="keepOutOfHistory">Keep it out of Windows clipboard history (Win+V) and cloud clipboard.</param>
+    Task CopyToClipboardAsync(Bitmap bitmap, bool keepOutOfHistory = false);
     BitmapSource ConvertToBitmapSource(Bitmap bitmap);
     Bitmap ConvertToBitmap(BitmapSource bitmapSource);
 

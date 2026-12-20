@@ -47,6 +47,7 @@ public partial class App
 
         InitializeServices();
         LoadSettings();
+        RefreshStartupEntry();
         SetupEventHandlers();
         StartServices();
 
@@ -60,6 +61,9 @@ public partial class App
 
         // NAS monitor: tray alerts from the NAS health report, reachable over Tailscale anywhere.
         InitializeNasMonitorFeature();
+
+        // NAS backup: daily copy of the chosen folders to the NAS.
+        InitializeNasBackupFeature();
 
         if (parsed.OpenSettings)
         {
@@ -81,6 +85,22 @@ public partial class App
         {
             ShowError($"Failed to initialize services: {ex.Message}\n\nThe application will now exit.");
             Shutdown();
+        }
+    }
+
+    /// <summary>Points the login entry at this exe, so moving the app keeps "Start on login" working.</summary>
+    private void RefreshStartupEntry()
+    {
+        try
+        {
+            if (settings.StartOnLogin)
+            {
+                settingsService?.SetStartupRegistry(true);
+            }
+        }
+        catch (Exception ex)
+        {
+            Shared.Helpers.CaptureLog.Write($"[startup] couldn't update the login entry: {ex.Message}");
         }
     }
 
@@ -253,9 +273,10 @@ public partial class App
             }
 
             var fileName = settings.GetFileName();
-            var filePath = Path.Combine(settings.SaveFolder, fileName);
+            // Two captures in the same second must not overwrite each other.
+            var filePath = Shared.Helpers.FileHelper.GetFreePath(Path.Combine(settings.SaveFolder, fileName));
             
-            var copyTask = screenCaptureService.CopyToClipboardAsync(bitmap);
+            var copyTask = screenCaptureService.CopyToClipboardAsync(bitmap, settings.KeepScreenshotsOutOfClipboardHistory);
             var saveTask = screenCaptureService.SaveToFileAsync(bitmap, filePath, settings.FileFormat);
             
             await Task.WhenAll(copyTask, saveTask);
@@ -286,7 +307,8 @@ public partial class App
                 return;
             }
 
-            var settingsWindow = new SettingsWindow(settingsService, settings);
+            var settingsWindow = new SettingsWindow(settingsService, settings,
+                nasBackup == null ? null : nasBackup.BackUpNowAsync);
             if (settingsWindow.ShowDialog() == true)
             {
                 LoadSettings();
@@ -313,7 +335,7 @@ public partial class App
             var startInfo = new System.Diagnostics.ProcessStartInfo
             {
                 FileName = "explorer.exe",
-                Arguments = settings.SaveFolder,
+                Arguments = $"\"{Path.TrimEndingDirectorySeparator(settings.SaveFolder)}\"", // may contain spaces
                 UseShellExecute = true,
             };
             System.Diagnostics.Process.Start(startInfo);

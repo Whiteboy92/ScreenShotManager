@@ -121,7 +121,7 @@ public class ScreenCaptureService : IScreenCaptureService
         });
     }
 
-    public async Task CopyToClipboardAsync(Bitmap bitmap)
+    public async Task CopyToClipboardAsync(Bitmap bitmap, bool keepOutOfHistory = false)
     {
         var bitmapCopy = new Bitmap(bitmap);
         
@@ -130,7 +130,17 @@ public class ScreenCaptureService : IScreenCaptureService
             try
             {
                 var bitmapSource = ConvertToBitmapSource(bitmapCopy);
-                Clipboard.SetImage(bitmapSource);
+                if (keepOutOfHistory)
+                {
+                    var data = new DataObject();
+                    data.SetImage(bitmapSource);
+                    ClipboardHelper.KeepOutOfHistory(data);
+                    Clipboard.SetDataObject(data, copy: true);
+                }
+                else
+                {
+                    Clipboard.SetImage(bitmapSource);
+                }
                 bitmapCopy.Dispose();
             }
             catch (Exception ex)

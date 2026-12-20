@@ -55,7 +55,7 @@ public sealed class DownscaleIpcServer : IDownscaleIpcServer
                     PipeDirection.In,
                     NamedPipeServerStream.MaxAllowedServerInstances,
                     PipeTransmissionMode.Byte,
-                    PipeOptions.Asynchronous);
+                    PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
 
                 await server.WaitForConnectionAsync(token).ConfigureAwait(false);
                 await ReadConnectionAsync(server, token).ConfigureAwait(false);

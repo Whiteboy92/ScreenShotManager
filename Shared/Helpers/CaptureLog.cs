@@ -17,6 +17,8 @@ public static class CaptureLog
 
     private static StringBuilder? batch;
 
+    private const long MaxLogBytes = 5 * 1024 * 1024;
+
     private static readonly string LogPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "ScreenShotManager",
@@ -84,6 +86,12 @@ public static class CaptureLog
                 if (dir != null && !Directory.Exists(dir))
                 {
                     Directory.CreateDirectory(dir);
+                }
+
+                // Cap the size: anyone on the LAN can make Music Sync log rejected connections.
+                if (File.Exists(LogPath) && new FileInfo(LogPath).Length > MaxLogBytes)
+                {
+                    File.Move(LogPath, LogPath + ".old", overwrite: true);
                 }
 
                 File.AppendAllText(LogPath, text);

@@ -17,7 +17,7 @@ public class SettingsServiceTests
         {
             for (var i = 0; i < 5; i++)
             {
-                var path = Path.Combine(dir, $"shot_{i}.png");
+                var path = Path.Combine(dir, $"Screenshot_{i}.png");
                 File.WriteAllText(path, "x");
                 File.SetCreationTime(path, DateTime.Now.AddSeconds(i));
                 Thread.Sleep(5);
@@ -31,9 +31,9 @@ public class SettingsServiceTests
 
             var remaining = Directory.GetFiles(dir);
             Assert.Equal(3, remaining.Length);
-            Assert.Contains(remaining, p => p.EndsWith("shot_4.png"));
-            Assert.Contains(remaining, p => p.EndsWith("shot_3.png"));
-            Assert.Contains(remaining, p => p.EndsWith("shot_2.png"));
+            Assert.Contains(remaining, p => p.EndsWith("Screenshot_4.png"));
+            Assert.Contains(remaining, p => p.EndsWith("Screenshot_3.png"));
+            Assert.Contains(remaining, p => p.EndsWith("Screenshot_2.png"));
         }
         finally
         {
@@ -70,8 +70,8 @@ public class SettingsServiceTests
         Directory.CreateDirectory(dir);
         try
         {
-            File.WriteAllText(Path.Combine(dir, "a.png"), "x");
-            File.WriteAllText(Path.Combine(dir, "b.png"), "x");
+            File.WriteAllText(Path.Combine(dir, "Screenshot_a.png"), "x");
+            File.WriteAllText(Path.Combine(dir, "Screenshot_b.png"), "x");
             File.WriteAllText(Path.Combine(dir, "notes.txt"), "x");
 
             new SettingsService().CleanupOldFiles(new AppSettings { SaveFolder = dir, MaxAutoSaveHistory = 1 });

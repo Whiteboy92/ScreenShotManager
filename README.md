@@ -58,7 +58,7 @@ After selecting a region, annotate your screenshot before saving:
 Right-click any video file in Windows Explorer and pick **"Downscale Video"** to re-encode it one resolution tier lower — no app window needed.
 
 - **One-click from Explorer**: Registers a per-user context-menu entry (HKCU, no admin required) for `.mp4`, `.mkv`, `.mov`, `.webm`, `.avi`, `.m4v`, `.ts`
-- **Bundled FFmpeg**: Uses the `Tools\ffmpeg.exe` / `Tools\ffprobe.exe` binaries shipped with the app — no system-wide install required
+- **Bundled FFmpeg**: Uses the `Tools\ffmpeg.exe` / `Tools\ffprobe.exe` binaries shipped with the app — no system-wide install required (gyan.dev essentials build `2026-05-28-git-7b46c6a2a3`; a test checks their SHA-256 so a swapped binary fails the build's tests)
 - **Smart tier selection**: Reads the source resolution with FFprobe and drops to the next standard tier (4320 → 2160 → 1440 → 1080 → 720 → 480 → 360 → 240). Aspect ratio is preserved; files already at/below 426×240 are skipped
   - `3840x2160 → 2560x1440`
   - `2104x1200 → 1920x1080`
@@ -90,7 +90,7 @@ The CLI entry point is `ScreenShotManager.exe --downscale "<file>"`, which Windo
 
 ### Installation
 1. Download the latest release
-2. Extract to your preferred location
+2. Extract to `%LocalAppData%\Programs\ScreenShotManager` (only your account can change files there; avoid folders like `C:\SomeFolder`, which every local account can write to)
 3. Run `ScreenShotManager.exe`
 4. The app will start in the system tray
 
@@ -183,8 +183,7 @@ Edit `%AppData%\ScreenShotManager\config.json` for advanced options:
 
 **Can't enable "Start on Windows login":**
 - This feature requires administrator privileges
-- The app will prompt for UAC when you check the option
-- Approve the UAC dialog to enable the feature
+- No administrator rights needed: it is a per-user startup entry
 
 **Hotkey conflicts with other apps:**
 - Use the "Pause Hotkey" option to temporarily disable

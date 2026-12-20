@@ -45,8 +45,11 @@ public class SettingsService : ISettingsService
                 return JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
             }
         }
-        catch
+        catch (Exception ex)
         {
+            // Keep the unreadable file: the next save would otherwise overwrite it with defaults.
+            CaptureLog.Write($"[settings] config.json unreadable, using defaults: {ex.Message}");
+            try { File.Copy(configPath, configPath + ".bad", overwrite: true); } catch { }
         }
         return new AppSettings();
     }
@@ -62,7 +65,10 @@ public class SettingsService : ISettingsService
                 WriteIndented = true,
             };
             var json = JsonSerializer.Serialize(settings, options);
-            File.WriteAllText(configPath, json);
+            // Write then swap, so a crash mid-save never leaves a half-written config behind.
+            var temp = configPath + ".tmp";
+            File.WriteAllText(temp, json);
+            File.Move(temp, configPath, overwrite: true);
         }
         catch (Exception ex)
         {
@@ -82,7 +88,7 @@ public class SettingsService : ISettingsService
                     var exePath = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName;
                     if (exePath != null)
                     {
-                        key.SetValue(AppName, exePath);
+                        key.SetValue(AppName, $"\"{exePath}\""); // quoted: the path may contain spaces
                     }
                 }
                 else
@@ -93,14 +99,19 @@ public class SettingsService : ISettingsService
         }
         catch (Exception ex)
         {
-            throw new UnauthorizedAccessException(
-                "Failed to update startup settings. Administrator privileges may be required.", ex);
+            throw new UnauthorizedAccessException($"Failed to update startup settings: {ex.Message}", ex);
         }
     }
 
     public void CleanupOldFiles(AppSettings settings)
     {
         if (settings.MaxAutoSaveHistory <= 0)
+            return;
+
+        // Only files this app named: the fixed start of the filename pattern ("Screenshot_" by default).
+        // shortcut: a pattern that starts with a tag has no fixed start, so auto-clean then does nothing.
+        var prefix = settings.FilenamePattern.Split('{')[0];
+        if (prefix.Length == 0)
             return;
 
         try
@@ -110,16 +121,22 @@ public class SettingsService : ISettingsService
                 return;
 
             var files = directory.GetFiles("*.*")
-                .Where(f => FileHelper.IsImageFile(f.Extension))
+                .Where(f => FileHelper.IsImageFile(f.Extension)
+                            && f.Name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(f => f.CreationTime)
                 .ToList();
 
-            if (files.Count > settings.MaxAutoSaveHistory)
+            var toDelete = files.Skip(settings.MaxAutoSaveHistory);
+            if (settings.BacksUpScreenshotsToNas())
             {
-                foreach (var file in files.Skip(settings.MaxAutoSaveHistory))
-                {
-                    FileHelper.TryDeleteFile(file.FullName);
-                }
+                // Only delete what the last good NAS backup (started at this time) already copied.
+                var backedUpBefore = settings.LastNasBackup ?? DateTime.MinValue;
+                toDelete = toDelete.Where(f => f.CreationTime < backedUpBefore && f.LastWriteTime < backedUpBefore);
+            }
+
+            foreach (var file in toDelete)
+            {
+                FileHelper.TryDeleteFile(file.FullName);
             }
         }
         catch

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 using System.Threading;
@@ -20,7 +21,7 @@ internal static class ProcessRunner
 {
     public static async Task<ProcessResult> RunAsync(
         string exePath,
-        string arguments,
+        IReadOnlyList<string> arguments,
         CancellationToken cancellationToken,
         Action<string>? onStdOutLine = null)
     {
@@ -29,7 +30,6 @@ internal static class ProcessRunner
             StartInfo = new ProcessStartInfo
             {
                 FileName = exePath,
-                Arguments = arguments,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,
@@ -39,6 +39,12 @@ internal static class ProcessRunner
             },
             EnableRaisingEvents = true,
         };
+
+        // A list, not one string: Windows does the quoting, so no path can break out of its argument.
+        foreach (var argument in arguments)
+        {
+            process.StartInfo.ArgumentList.Add(argument);
+        }
 
         var stdOut = new StringBuilder();
         var stdErr = new StringBuilder();

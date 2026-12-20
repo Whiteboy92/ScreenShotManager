@@ -18,7 +18,8 @@ public sealed class NasMonitorService
     /// <summary>Consecutive failed polls before "unreachable" is reported; rides out blips and PC sleep/wake.</summary>
     private const int FailuresBeforeUnreachable = 3;
 
-    private readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(15) };
+    // The report is a few hundred bytes; refuse anything big instead of buffering it.
+    private readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(15), MaxResponseContentBufferSize = 64 * 1024 };
     private readonly Uri statusUrl;
     private HashSet<string>? current;
     private int failures;

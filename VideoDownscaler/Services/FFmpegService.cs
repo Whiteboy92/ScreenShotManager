@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ScreenShotManager.Shared.Helpers;
@@ -35,6 +37,10 @@ public sealed class FFmpegService : IFFmpegService
         CancellationToken cancellationToken = default)
     {
         var encoder = await GetPreferredEncoderAsync(cancellationToken).ConfigureAwait(false);
+
+        // Claim the output name first (fails if anything already has it), so ffmpeg's -y only
+        // ever overwrites this empty file of ours and the cleanup below only deletes our own file.
+        using (new FileStream(outputPath, FileMode.CreateNew)) { }
 
         var result = await RunEncodeAsync(
             encoder, inputPath, outputPath, target, duration, progress, cancellationToken)
@@ -123,7 +129,7 @@ public sealed class FFmpegService : IFFmpegService
         try
         {
             var result = await ProcessRunner.RunAsync(
-                tools.FFmpegPath, "-hide_banner -encoders", cancellationToken).ConfigureAwait(false);
+                tools.FFmpegPath, new[] { "-hide_banner", "-encoders" }, cancellationToken).ConfigureAwait(false);
 
             // Preference order: NVIDIA, Intel QuickSync, AMD. Presence in the build is necessary
             // but not sufficient — DownscaleAsync falls back to libx264 if the chosen one fails.
@@ -145,7 +151,7 @@ public sealed class FFmpegService : IFFmpegService
         return SoftwareEncoder;
     }
 
-    internal static string BuildArguments(
+    internal static IReadOnlyList<string> BuildArguments(
         string encoder, string inputPath, string outputPath, VideoResolution target)
     {
         var tw = target.Width.ToString(CultureInfo.InvariantCulture);
@@ -155,16 +161,10 @@ public sealed class FFmpegService : IFFmpegService
         // scale=...:force_divisible_by=2 keeps dimensions even (required by yuv420p encoders).
         var vf = $"scale={tw}:{th}:force_original_aspect_ratio=decrease:force_divisible_by=2";
 
-        return string.Join(' ',
-            "-y",
-            "-hide_banner",
-            "-nostats",
-            $"-i \"{inputPath}\"",
-            $"-vf \"{vf}\"",
-            EncoderArgs(encoder),
-            "-c:a copy",
-            "-progress pipe:1",
-            $"\"{outputPath}\"");
+        return new[] { "-y", "-hide_banner", "-nostats", "-i", inputPath, "-vf", vf }
+            .Concat(EncoderArgs(encoder).Split(' '))
+            .Concat(new[] { "-c:a", "copy", "-progress", "pipe:1", outputPath })
+            .ToList();
     }
 
     private static string EncoderArgs(string encoder) => encoder switch

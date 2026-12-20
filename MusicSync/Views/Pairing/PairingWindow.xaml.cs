@@ -233,9 +233,7 @@ public partial class PairingWindow
             var text = current.ToUri();
             var data = new System.Windows.DataObject();
             data.SetText(text);
-            data.SetData("ExcludeClipboardContentFromMonitorProcessing", new MemoryStream(new byte[] { 0 }));
-            data.SetData("CanIncludeInClipboardHistory", new MemoryStream(BitConverter.GetBytes(0)));
-            data.SetData("CanUploadToCloudClipboard", new MemoryStream(BitConverter.GetBytes(0)));
+            Shared.Helpers.ClipboardHelper.KeepOutOfHistory(data);
             System.Windows.Clipboard.SetDataObject(data, copy: true);
             copiedText = text;
             copiedAtUtc = DateTime.UtcNow;

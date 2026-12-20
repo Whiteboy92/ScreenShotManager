@@ -39,7 +39,8 @@ public sealed class DownscaleIpcClient : IDownscaleIpcClient
                 ".",
                 pipeName,
                 PipeDirection.Out,
-                PipeOptions.Asynchronous);
+                // Refuses a server another user created under our pipe name (pipe names are machine-wide).
+                PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
 
             await client.ConnectAsync(ConnectTimeoutMs, cancellationToken).ConfigureAwait(false);
 

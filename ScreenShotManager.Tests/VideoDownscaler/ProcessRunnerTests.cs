@@ -15,7 +15,7 @@ public class ProcessRunnerTests
     [Fact]
     public async Task Captures_stdout_and_success()
     {
-        var result = await ProcessRunner.RunAsync(Cmd, "/c echo hello", CancellationToken.None);
+        var result = await ProcessRunner.RunAsync(Cmd, new[] { "/c", "echo", "hello" }, CancellationToken.None);
 
         Assert.True(result.Success);
         Assert.Equal(0, result.ExitCode);
@@ -25,7 +25,7 @@ public class ProcessRunnerTests
     [Fact]
     public async Task Captures_stderr_and_exit_code()
     {
-        var result = await ProcessRunner.RunAsync(Cmd, "/c \"echo oops 1>&2 & exit 3\"", CancellationToken.None);
+        var result = await ProcessRunner.RunAsync(Cmd, new[] { "/c", "echo", "oops", "1>&2", "&", "exit", "3" }, CancellationToken.None);
 
         Assert.False(result.Success);
         Assert.Equal(3, result.ExitCode);
@@ -36,7 +36,7 @@ public class ProcessRunnerTests
     public async Task Invokes_line_callback_per_stdout_line()
     {
         var lines = new List<string>();
-        await ProcessRunner.RunAsync(Cmd, "/c \"echo one& echo two\"", CancellationToken.None,
+        await ProcessRunner.RunAsync(Cmd, new[] { "/c", "echo", "one&", "echo", "two" }, CancellationToken.None,
             line => { lock (lines) lines.Add(line.Trim()); });
 
         Assert.Equal(new[] { "one", "two" }, lines);
@@ -49,7 +49,7 @@ public class ProcessRunnerTests
         var sw = Stopwatch.StartNew();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            ProcessRunner.RunAsync(Cmd, "/c ping -n 30 127.0.0.1", cts.Token));
+            ProcessRunner.RunAsync(Cmd, new[] { "/c", "ping", "-n", "30", "127.0.0.1" }, cts.Token));
 
         Assert.True(sw.Elapsed < TimeSpan.FromSeconds(10));
     }
@@ -58,7 +58,7 @@ public class ProcessRunnerTests
     public async Task Missing_executable_throws()
     {
         await Assert.ThrowsAsync<Win32Exception>(() =>
-            ProcessRunner.RunAsync(@"C:\definitely\not\here.exe", "", CancellationToken.None));
+            ProcessRunner.RunAsync(@"C:\definitely\not\here.exe", Array.Empty<string>(), CancellationToken.None));
     }
 
     [Fact]
