@@ -14,10 +14,10 @@ public partial class SettingsWindow
 {
     private readonly ISettingsService settingsService;
     private readonly AppSettings settings;
-    private readonly Func<Task<string?>>? backUpNow;
+    private readonly Func<IProgress<int>, Task<(string? Error, int Copied)>>? backUpNow;
 
-    /// <param name="backUpNow">Runs a NAS backup now; returns null on success or the error. Null = feature unavailable.</param>
-    public SettingsWindow(ISettingsService settingsService, AppSettings settings, Func<Task<string?>>? backUpNow = null)
+    /// <param name="backUpNow">Runs a NAS backup now, reporting 0-100; returns the error (null = ok) and files copied. Null = feature unavailable.</param>
+    public SettingsWindow(ISettingsService settingsService, AppSettings settings, Func<IProgress<int>, Task<(string? Error, int Copied)>>? backUpNow = null)
     {
         try
         {
@@ -435,10 +435,15 @@ public partial class SettingsWindow
         }
 
         NasBackupNowButton.IsEnabled = false;
-        NasBackupStatusText.Text = "Backing up…";
+        NasBackupStatusText.Text = "Backing up: checking what changed…";
         try
         {
-            UpdateNasBackupStatus(await backUpNow());
+            var (error, copied) = await backUpNow(new Progress<int>(p => NasBackupStatusText.Text = $"Backing up… {p}%"));
+            UpdateNasBackupStatus(error);
+            if (error == null)
+            {
+                NasBackupStatusText.Text += copied == 0 ? " (nothing new)" : $" ({copied} file(s) copied)";
+            }
         }
         finally
         {

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using ScreenShotManager.NasBackup.Services;
 using ScreenShotManager.Screenshot.Models;
 using ScreenShotManager.Screenshot.Services;
@@ -163,6 +164,45 @@ public class NasBackupTests
         finally
         {
             Directory.Delete(dir, true);
+        }
+    }
+
+    private sealed class ListProgress : IProgress<int>
+    {
+        public List<int> Values { get; } = new();
+        public void Report(int value) => Values.Add(value);
+    }
+
+    [Fact]
+    public void CopyAll_reports_percent_and_counts_copied_files()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "ssm-nas-progress-" + Guid.NewGuid().ToString("N"));
+        var shots = Path.Combine(root, "shots");
+        var nas = Path.Combine(root, "nas");
+        Directory.CreateDirectory(Path.Combine(shots, "sub"));
+        Directory.CreateDirectory(nas);
+        try
+        {
+            for (var i = 0; i < 4; i++)
+            {
+                File.WriteAllText(Path.Combine(shots, i < 3 ? "" : "sub", $"Screenshot_{i}.png"), "x");
+            }
+            var folders = new Dictionary<string, string> { ["ScreenShots backup"] = shots };
+
+            var progress = new ListProgress();
+            Assert.Null(NasBackupService.CopyAll(nas, folders, progress, out var copied));
+            Assert.Equal(4, copied);
+            Assert.Equal(0, progress.Values[0]);
+            Assert.Equal(100, progress.Values[^1]);
+            Assert.Equal(progress.Values.OrderBy(v => v), progress.Values); // never goes backwards
+
+            // Nothing changed: nothing copied the second time.
+            Assert.Null(NasBackupService.CopyAll(nas, folders, null, out var again));
+            Assert.Equal(0, again);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
         }
     }
 }

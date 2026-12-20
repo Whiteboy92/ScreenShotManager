@@ -308,7 +308,7 @@ public partial class App
             }
 
             var settingsWindow = new SettingsWindow(settingsService, settings,
-                nasBackup == null ? null : nasBackup.BackUpNowAsync);
+                nasBackup == null ? null : progress => nasBackup.BackUpNowAsync(progress));
             if (settingsWindow.ShowDialog() == true)
             {
                 LoadSettings();

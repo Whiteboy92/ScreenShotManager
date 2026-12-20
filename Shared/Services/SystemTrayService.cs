@@ -18,6 +18,8 @@ public class SystemTrayService : ISystemTrayService
     private NotifyIcon? notifyIcon;
     private ToolStripMenuItem? pauseItem;
     private ToolStripMenuItem? nasItem;
+    private ToolStripMenuItem? backupItem;
+    private ToolStripSeparator? backupSeparator;
 
     public event EventHandler? OpenSettingsRequested;
     public event EventHandler? OpenSaveFolderRequested;
@@ -135,6 +137,29 @@ public class SystemTrayService : ISystemTrayService
         {
             nasItem.DropDownItems.Add(new ToolStripMenuItem(detail) { Enabled = false });
         }
+    }
+
+    public void SetNasBackupProgress(string? text)
+    {
+        var menu = notifyIcon?.ContextMenuStrip;
+        if (menu == null)
+        {
+            return;
+        }
+
+        if (backupItem == null)
+        {
+            // Own group right above "Pause Hotkey", hidden while no backup runs.
+            backupItem = new ToolStripMenuItem { Enabled = false };
+            backupSeparator = new ToolStripSeparator();
+            var index = menu.Items.IndexOf(pauseItem!);
+            menu.Items.Insert(index, backupItem);
+            menu.Items.Insert(index + 1, backupSeparator);
+        }
+
+        backupItem.Text = text ?? string.Empty;
+        backupItem.Visible = text != null;
+        backupSeparator!.Visible = text != null;
     }
 
     private static Bitmap CreateDot(Color color)

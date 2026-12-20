@@ -24,8 +24,14 @@ public sealed class NasBackupService
     private readonly ISettingsService settingsService;
     private bool busy;
 
-    /// <summary>Raised after every backup: null on success, otherwise what went wrong.</summary>
-    public event Action<string?>? Finished;
+    /// <summary>Raised on the UI thread when a backup starts.</summary>
+    public event Action? Started;
+
+    /// <summary>Raised on the UI thread with 0-100 while a backup copies.</summary>
+    public event Action<int>? ProgressChanged;
+
+    /// <summary>Raised after every backup: (null on success, otherwise what went wrong; files copied).</summary>
+    public event Action<string?, int>? Finished;
 
     public NasBackupService(Func<AppSettings> settings, ISettingsService settingsService)
     {
@@ -48,25 +54,46 @@ public sealed class NasBackupService
         }
     }
 
-    /// <summary>Call on the UI thread. Returns null on success, otherwise what went wrong.</summary>
-    public async Task<string?> BackUpNowAsync()
+    /// <summary>
+    /// Call on the UI thread. <paramref name="progress"/> gets 0-100 as files are copied.
+    /// Returns null on success, otherwise what went wrong, plus how many files were copied.
+    /// </summary>
+    public async Task<(string? Error, int Copied)> BackUpNowAsync(IProgress<int>? progress = null)
     {
         if (busy)
         {
-            return "A backup is already running.";
+            return ("A backup is already running.", 0);
         }
 
         busy = true;
+        Started?.Invoke();
         string? error;
+        var copied = 0;
         try
         {
             var s = settings();
             var started = DateTime.Now;
             var target = s.NasBackupTarget;
             var folders = s.GetNasBackupFolders();
-            error = IsTailscalePath(target)
-                ? await Task.Run(() => CopyAll(target, folders))
-                : NotTailscaleMessage;
+            // Progress<T> made here posts its reports back to the UI thread.
+            var report = new Progress<int>(p =>
+            {
+                progress?.Report(p);
+                ProgressChanged?.Invoke(p);
+            });
+            if (IsTailscalePath(target))
+            {
+                (error, copied) = await Task.Run(() =>
+                {
+                    var e = CopyAll(target, folders, report, out var n);
+                    return (e, n);
+                });
+            }
+            else
+            {
+                error = NotTailscaleMessage;
+            }
+
             if (error == null)
             {
                 s.LastNasBackup = started;
@@ -82,12 +109,11 @@ public sealed class NasBackupService
             busy = false;
         }
 
-        CaptureLog.Write($"[nas-backup] {error ?? "ok"}");
-        Finished?.Invoke(error);
-        return error;
+        CaptureLog.Write($"[nas-backup] {error ?? $"ok, {copied} file(s) copied"}");
+        Finished?.Invoke(error, copied);
+        return (error, copied);
     }
 
-    /// <param name="folders">NAS folder name → local folder.</param>
     public const string NotTailscaleMessage =
         "Use the NAS's Tailscale address (\\\\<name>.<tailnet>.ts.net\\... or \\\\100.x.x.x\\...).";
 
@@ -113,8 +139,14 @@ public sealed class NasBackupService
         return uri.Host.EndsWith(".ts.net", StringComparison.OrdinalIgnoreCase);
     }
 
-    internal static string? CopyAll(string target, IReadOnlyDictionary<string, string> folders)
+    internal static string? CopyAll(string target, IReadOnlyDictionary<string, string> folders) =>
+        CopyAll(target, folders, null, out _);
+
+    /// <param name="folders">NAS folder name → local folder.</param>
+    /// <param name="progress">0-100: files copied out of the files a list-only pass found to copy.</param>
+    internal static string? CopyAll(string target, IReadOnlyDictionary<string, string> folders, IProgress<int>? progress, out int copied)
     {
+        copied = 0;
         if (string.IsNullOrWhiteSpace(target))
         {
             return "No NAS folder is set.";
@@ -125,6 +157,7 @@ public sealed class NasBackupService
             return $"Can't open {target}. Is the NAS on, and is its login saved in Windows?";
         }
 
+        var jobs = new List<(string Source, string Dest)>();
         foreach (var (nasName, folder) in folders)
         {
             // A plain folder name only: "..", "C:\x" or "a\b" would land outside the NAS folder.
@@ -135,23 +168,47 @@ public sealed class NasBackupService
             }
 
             var source = Path.TrimEndingDirectorySeparator(folder);
-            if (!Directory.Exists(source))
+            if (Directory.Exists(source)) // e.g. Music Wave may not have saved a backup yet
             {
-                continue; // e.g. Music Wave hasn't saved a backup yet
+                jobs.Add((source, Path.TrimEndingDirectorySeparator(Path.Combine(target, nasName))));
             }
+        }
 
-            var dest = Path.Combine(target, nasName);
-            var code = Robocopy(source, Path.TrimEndingDirectorySeparator(dest));
+        // Pass 1 lists what would be copied (compares file details only), so progress can be a %.
+        var total = 0;
+        foreach (var (source, dest) in jobs)
+        {
+            var code = Robocopy(source, dest, listOnly: true, _ => total++);
+            if (code >= 8)
+            {
+                return $"Checking {source} failed (robocopy code {code}, details in the app log).";
+            }
+        }
+
+        progress?.Report(0);
+        var done = 0;
+        foreach (var (source, dest) in jobs)
+        {
+            var code = Robocopy(source, dest, listOnly: false, _ =>
+            {
+                done++;
+                // Files changed since pass 1 can push done past total: never report over 99 until finished.
+                progress?.Report(total == 0 ? 99 : Math.Min(99, done * 100 / total));
+            });
             if (code >= 8) // robocopy: 0-7 = success (copied / nothing to do), 8+ = some files failed
             {
+                copied = done;
                 return $"Backing up {source} failed (robocopy code {code}, details in the app log).";
             }
         }
 
+        copied = done;
+        progress?.Report(100);
         return null;
     }
 
-    private static int Robocopy(string source, string dest)
+    /// <summary>Runs robocopy and calls <paramref name="onFile"/> for each file it copies (or would copy).</summary>
+    private static int Robocopy(string source, string dest, bool listOnly, Action<string> onFile)
     {
         var info = new ProcessStartInfo("robocopy")
         {
@@ -161,13 +218,31 @@ public sealed class NasBackupService
         };
         // /E subfolders, no /PURGE so nothing is ever deleted on the NAS; /XJ skips junction loops;
         // /FFT tolerates the NAS's coarser timestamps so unchanged files aren't recopied.
-        foreach (var arg in new[] { source, dest, "/E", "/XJ", "/FFT", "/R:2", "/W:5", "/NP", "/NFL", "/NDL", "/NJH" })
+        // Output: one line per copied file (/NDL /NJH /NJS hide the rest, /XX hides NAS-only files).
+        var args = new List<string> { source, dest, "/E", "/XJ", "/FFT", "/R:2", "/W:5", "/NP", "/NDL", "/NJH", "/NJS", "/XX" };
+        if (listOnly)
+        {
+            args.Add("/L");
+        }
+
+        foreach (var arg in args)
         {
             info.ArgumentList.Add(arg);
         }
 
         using var process = Process.Start(info) ?? throw new InvalidOperationException("Couldn't start robocopy.");
-        var output = process.StandardOutput.ReadToEnd();
+        var output = new System.Text.StringBuilder();
+        while (process.StandardOutput.ReadLine() is { } line)
+        {
+            output.AppendLine(line);
+            // shortcut: file lines are told apart by their tab and the absence of "ERROR" (robocopy's
+            // labels are translated on non-English Windows); a miscount only skews the %, not the copy.
+            if (line.Contains('\t') && !line.Contains("ERROR", StringComparison.Ordinal))
+            {
+                onFile(line);
+            }
+        }
+
         process.WaitForExit();
         if (process.ExitCode >= 8)
         {

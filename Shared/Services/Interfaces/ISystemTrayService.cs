@@ -28,5 +28,10 @@ public interface ISystemTrayService : IDisposable
     /// current problems as its submenu. Must be called on the UI thread.
     /// </summary>
     void SetNasStatus(System.Drawing.Color dot, string label, System.Collections.Generic.IReadOnlyCollection<string> details);
+
+    /// <summary>
+    /// Shows a "NAS backup: 42%" row while a backup runs; null hides it. Must be called on the UI thread.
+    /// </summary>
+    void SetNasBackupProgress(string? text);
 }
 

@@ -24,16 +24,20 @@ public partial class App
 
         // `settings` is replaced when the settings dialog reloads it, so always read the current one.
         nasBackup = new NasBackupService(() => settings, settingsService);
-        nasBackup.Finished += error =>
+        nasBackup.Started += () => systemTrayService?.SetNasBackupProgress("↑ NAS backup: checking…");
+        nasBackup.ProgressChanged += percent => systemTrayService?.SetNasBackupProgress($"↑ NAS backup: {percent}%");
+        nasBackup.Finished += (error, copied) =>
         {
-            // Retries every 15 min while the NAS is down: tell once, and again when it recovers.
-            if (error != null && error != lastNasBackupError)
+            systemTrayService?.SetNasBackupProgress(null);
+            if (error == null)
             {
-                Notify("NAS backup failed", error, NotificationSeverity.Error);
+                Notify("NAS backup finished",
+                    copied == 0 ? "Everything was already on the NAS." : $"Copied {copied} new or changed file(s) to the NAS.");
             }
-            else if (error == null && lastNasBackupError != null)
+            else if (error != lastNasBackupError)
             {
-                Notify("NAS backup OK again", "Your folders are backed up to the NAS.");
+                // Retries every 15 min while the NAS is down: tell once per distinct problem.
+                Notify("NAS backup failed", error, NotificationSeverity.Error);
             }
             lastNasBackupError = error;
         };
