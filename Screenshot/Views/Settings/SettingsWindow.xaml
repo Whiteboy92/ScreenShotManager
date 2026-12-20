@@ -2,20 +2,20 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:components="clr-namespace:ScreenShotManager.Shared.Components"
-        Title="ScreenShotManager Settings"
-        Height="600" Width="700"
-        MinHeight="600" MinWidth="700"
+        Title="Settings"
+        Height="720" Width="1000"
+        MinHeight="560" MinWidth="820"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResize"
         Background="{StaticResource BackgroundBrush}"
+        FontFamily="{StaticResource UiFont}"
+        TextOptions.TextFormattingMode="Display"
         WindowStyle="None"
         AllowsTransparency="False"
-        BorderBrush="{StaticResource BorderBrush}"
-        BorderThickness="1"
         Icon="/Icon/app.ico">
 
     <Window.Resources>
-        <!-- Tabs: underlined headers on the dark background, no default chrome -->
+        <!-- Left navigation instead of tabs, like Windows Settings -->
         <Style x:Key="SettingsTabControlStyle" TargetType="TabControl">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -24,17 +24,24 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="TabControl">
                         <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <Border Grid.Row="0"
-                                    BorderBrush="{StaticResource BorderBrush}"
-                                    BorderThickness="0,0,0,1"
-                                    Margin="0,0,0,20">
-                                <TabPanel IsItemsHost="True"/>
-                            </Border>
-                            <ContentPresenter Grid.Row="1" ContentSource="SelectedContent"/>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="12,4,12,12">
+                                <StackPanel Orientation="Horizontal" Margin="8,4,0,20">
+                                    <Image Source="/Assets/Icons/app.png" Width="40" Height="40"
+                                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="ScreenShotManager" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextBrush}"/>
+                                        <TextBlock Text="Settings" FontSize="12"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel IsItemsHost="True"/>
+                            </StackPanel>
+                            <ContentPresenter Grid.Column="1" ContentSource="SelectedContent"/>
                         </Grid>
                     </ControlTemplate>
                 </Setter.Value>
@@ -42,33 +49,62 @@
         </Style>
 
         <Style x:Key="SettingsTabItemStyle" TargetType="TabItem">
-            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
-            <Setter Property="FontSize" Value="15"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="TabBorder"
+                        <Border x:Name="Row"
                                 Background="Transparent"
-                                BorderBrush="Transparent"
-                                BorderThickness="0,0,0,2"
-                                Padding="16,8"
-                                Margin="0,0,6,-1">
-                            <ContentPresenter ContentSource="Header"/>
+                                CornerRadius="{StaticResource RadiusSm}"
+                                Height="40"
+                                Margin="0,2"
+                                Padding="14,0">
+                            <Grid>
+                                <Border x:Name="Pill" Width="3" Height="16" CornerRadius="2"
+                                        Background="{StaticResource AccentBrush}"
+                                        HorizontalAlignment="Left" Margin="-14,0,0,0"
+                                        Visibility="Collapsed"/>
+                                <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                            </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                                <Setter TargetName="Row" Property="Background" Value="#2A2A2A"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                                <Setter TargetName="Row" Property="Background" Value="#2D2D2D"/>
+                                <Setter TargetName="Pill" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Row" Property="BorderBrush" Value="White"/>
+                                <Setter TargetName="Row" Property="BorderThickness" Value="1"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+
+        <Style x:Key="NavIconStyle" TargetType="Image">
+            <Setter Property="Width" Value="22"/>
+            <Setter Property="Height" Value="22"/>
+            <Setter Property="Margin" Value="0,0,14,0"/>
+            <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
+        </Style>
+
+        <Style x:Key="PageScrollStyle" TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="PanningMode" Value="VerticalOnly"/>
+            <Setter Property="CanContentScroll" Value="False"/>
+            <Setter Property="Padding" Value="0,0,16,0"/>
+        </Style>
+
+        <Style x:Key="PageStyle" TargetType="StackPanel">
+            <Setter Property="Margin" Value="20,4,20,32"/>
+            <Setter Property="MaxWidth" Value="1000"/>
         </Style>
     </Window.Resources>
 
@@ -84,436 +120,362 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Custom Title Bar -->
         <components:CustomTitleBar Grid.Row="0" Title="Settings"/>
 
-        <!-- Main Content -->
-        <TabControl Grid.Row="1"
-                    Margin="25,20,25,25"
-                    Style="{StaticResource SettingsTabControlStyle}">
+        <TabControl Grid.Row="1" Margin="0,8,0,0" Style="{StaticResource SettingsTabControlStyle}">
 
-            <!-- ScreenShotManager -->
+            <!-- ===================== Screenshots ===================== -->
             <TabItem Style="{StaticResource SettingsTabItemStyle}">
-                <TabItem.Header><TextBlock><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/app.png" Width="20" Height="20" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Screenshot Manager"/></TextBlock></TabItem.Header>
-                <ScrollViewer VerticalScrollBarVisibility="Hidden"
-                              PanningMode="VerticalOnly"
-                              CanContentScroll="False"
-                              PreviewMouseWheel="ScrollViewer_PreviewMouseWheel">
-                    <StackPanel>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/Assets/Icons/camera.png" Style="{StaticResource NavIconStyle}"/>
+                        <TextBlock Text="Screenshots" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <ScrollViewer Style="{StaticResource PageScrollStyle}" PreviewMouseWheel="ScrollViewer_PreviewMouseWheel">
+                    <StackPanel Style="{StaticResource PageStyle}">
+                        <TextBlock Text="Screenshots" Style="{StaticResource PageTitleStyle}"/>
+
+                        <TextBlock Text="Saving" Style="{StaticResource GroupTitleStyle}" Margin="2,0,0,8"/>
+
                         <!-- Save folder -->
-                        <Border Background="{StaticResource CardBackgroundBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="20"
-                                Margin="0,0,0,15">
-                            <StackPanel>
-                                <TextBlock
-                                           Style="{StaticResource SectionHeaderStyle}"
-                                           FontSize="15"
-                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/folder.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Save Location"/></TextBlock>
-                                <TextBlock Text="Default save folder for screenshots:"
-                                           Style="{StaticResource LabelStyle}"/>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBox x:Name="SaveFolderTextBox"
-                                             Grid.Column="0"
-                                             IsReadOnly="True"
-                                             Style="{StaticResource ModernTextBoxStyle}"
-                                             Margin="0,0,10,0"/>
-                                    <Button x:Name="BrowseFolderButton"
-                                            Grid.Column="1"
-                                            Content="Browse..."
-                                            Style="{StaticResource SecondaryButtonStyle}"/>
-                                </Grid>
-                            </StackPanel>
+                        <Border Style="{StaticResource SettingCardStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Image Source="/Assets/Icons/folder.png" Style="{StaticResource SettingIconStyle}"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Save location" Style="{StaticResource RowTitleStyle}"/>
+                                    <TextBox x:Name="SaveFolderTextBox" Style="{StaticResource PathTextStyle}"/>
+                                </StackPanel>
+                                <Button x:Name="BrowseFolderButton" Grid.Column="2"
+                                        Content="Browse…" Margin="16,0,0,0" VerticalAlignment="Center"
+                                        Style="{StaticResource SecondaryButtonStyle}"/>
+                            </Grid>
                         </Border>
 
                         <!-- File format -->
-                        <Border Background="{StaticResource CardBackgroundBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="20"
-                                Margin="0,0,0,15">
-                            <StackPanel>
-                                <TextBlock
-                                           Style="{StaticResource SectionHeaderStyle}"
-                                           FontSize="15"
-                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/imagefile.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="File Format"/></TextBlock>
-                                <TextBlock Text="Image format for saved screenshots:"
-                                           Style="{StaticResource LabelStyle}"/>
-                                <components:CustomDropdown x:Name="FileFormatDropdown"
+                        <Border Style="{StaticResource SettingCardStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Image Source="/Assets/Icons/imagefile.png" Style="{StaticResource SettingIconStyle}"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="File format" Style="{StaticResource RowTitleStyle}"/>
+                                    <TextBlock Text="Image format for saved screenshots" Style="{StaticResource RowDescriptionStyle}"/>
+                                </StackPanel>
+                                <components:CustomDropdown x:Name="FileFormatDropdown" Grid.Column="2"
+                                                           Width="210" Margin="16,0,0,0" VerticalAlignment="Center"
                                                            SelectionChanged="FileFormatDropdown_SelectionChanged"/>
-                            </StackPanel>
+                            </Grid>
                         </Border>
 
                         <!-- Filename pattern -->
-                        <Border Background="{StaticResource CardBackgroundBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="20"
-                                Margin="0,0,0,15">
-                            <StackPanel>
-                                <TextBlock
-                                           Style="{StaticResource SectionHeaderStyle}"
-                                           FontSize="15"
-                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/tag.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Filename Pattern"/></TextBlock>
-                                <TextBlock Text="Template for automatic filenames:"
-                                           Style="{StaticResource LabelStyle}"/>
-                                <TextBox x:Name="FilenamePatternTextBox"
+                        <Border Style="{StaticResource SettingCardStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Image Source="/Assets/Icons/tag.png" Style="{StaticResource SettingIconStyle}"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Filename pattern" Style="{StaticResource RowTitleStyle}"/>
+                                    <TextBlock Text="Tags: {date}, {time}" Style="{StaticResource RowDescriptionStyle}"/>
+                                    <TextBlock x:Name="FilenamePreview" Style="{StaticResource RowDescriptionStyle}"
+                                               Foreground="{StaticResource AccentTextBrush}"/>
+                                </StackPanel>
+                                <TextBox x:Name="FilenamePatternTextBox" Grid.Column="2"
+                                         Width="240" Margin="16,0,0,0" VerticalAlignment="Center"
                                          Style="{StaticResource ModernTextBoxStyle}"/>
-                                <TextBlock Text="Available tags: {date}, {time}"
-                                           FontSize="11"
-                                           Foreground="{StaticResource TextSecondaryBrush}"
-                                           Margin="0,8,0,0"/>
-                                <TextBlock x:Name="FilenamePreview"
-                                           FontSize="11"
-                                           Foreground="#4A9EFF"
-                                           Margin="0,3,0,0"
-                                           FontStyle="Italic"/>
-                            </StackPanel>
+                            </Grid>
                         </Border>
 
-                        <!-- Display & Startup options -->
-                        <Border Background="{StaticResource CardBackgroundBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="20"
-                                Margin="0,0,0,15">
+                        <TextBlock Text="Behavior" Style="{StaticResource GroupTitleStyle}"/>
+
+                        <!-- Preferences: one grouped card, toggles indented under the header -->
+                        <Border Style="{StaticResource SettingCardStyle}">
                             <StackPanel>
-                                <TextBlock
-                                           Style="{StaticResource SectionHeaderStyle}"
-                                           FontSize="15"
-                                           Margin="0,0,0,15"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/sliders.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Preferences"/></TextBlock>
-
-                                <CheckBox x:Name="DisableDimmingCheckBox"
-                                          Content="Disable screen dimming effect"
-                                          Style="{StaticResource ModernCheckBoxStyle}"
-                                          Margin="0,0,0,12"/>
-
-                                <CheckBox x:Name="ClipboardHistoryCheckBox"
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Image Source="/Assets/Icons/sliders.png" Style="{StaticResource SettingIconStyle}"/>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="Preferences" Style="{StaticResource RowTitleStyle}"/>
+                                        <TextBlock Text="How capture and startup behave" Style="{StaticResource RowDescriptionStyle}"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Border Style="{StaticResource CardDividerStyle}"/>
+                                <CheckBox x:Name="DisableDimmingCheckBox" Margin="44,0,0,0"
+                                          Content="Disable screen dimming while selecting"
+                                          Style="{StaticResource ModernCheckBoxStyle}"/>
+                                <Border Style="{StaticResource CardDividerStyle}"/>
+                                <CheckBox x:Name="ClipboardHistoryCheckBox" Margin="44,0,0,0"
                                           Content="Keep screenshots out of clipboard history (Win+V)"
-                                          Style="{StaticResource ModernCheckBoxStyle}"
-                                          Margin="0,0,0,12"/>
-
-                                <CheckBox x:Name="StartOnLoginCheckBox"
-                                          Content="Start ScreenShotManager on Windows login"
+                                          Style="{StaticResource ModernCheckBoxStyle}"/>
+                                <Border Style="{StaticResource CardDividerStyle}"/>
+                                <CheckBox x:Name="StartOnLoginCheckBox" Margin="44,0,0,0"
+                                          Content="Start when I sign in to Windows"
                                           Style="{StaticResource ModernCheckBoxStyle}"/>
                             </StackPanel>
                         </Border>
 
-                        <!-- Auto-clean options -->
-                        <Border Background="{StaticResource CardBackgroundBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="20">
-                            <StackPanel>
-                                <TextBlock
-                                           Style="{StaticResource SectionHeaderStyle}"
-                                           FontSize="15"
-                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/broom.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Auto-Clean"/></TextBlock>
-                                <TextBlock Text="Maximum screenshots to keep (0 = unlimited):"
-                                           Style="{StaticResource LabelStyle}"/>
-                                <Grid Margin="0,5,0,0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Slider x:Name="MaxHistorySlider"
+                        <!-- Auto-clean -->
+                        <Border Style="{StaticResource SettingCardStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Image Source="/Assets/Icons/broom.png" Style="{StaticResource SettingIconStyle}"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Auto-clean" Style="{StaticResource RowTitleStyle}"/>
+                                    <TextBlock Text="Screenshots to keep, oldest are removed first (0 = keep all)" Style="{StaticResource RowDescriptionStyle}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="MaxHistoryText" Text="100"
+                                               MinWidth="40" TextAlignment="Right" FontSize="14"
+                                               Foreground="{StaticResource TextBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                    <Slider x:Name="MaxHistorySlider" Width="200"
                                             Style="{StaticResource ModernSliderStyle}"
-                                            Grid.Column="0"
-                                            Minimum="0"
-                                            Maximum="1000"
-                                            TickFrequency="50"
-                                            IsSnapToTickEnabled="True"
-                                            VerticalAlignment="Center"
-                                            Margin="0,0,15,0"/>
-                                    <Border Grid.Column="1"
-                                            Background="{StaticResource AccentBrush}"
-                                            CornerRadius="4"
-                                            Padding="12,6"
-                                            MinWidth="60">
-                                        <TextBlock x:Name="MaxHistoryText"
-                                                   Text="100"
-                                                   Foreground="White"
-                                                   FontWeight="Bold"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center"/>
-                                    </Border>
-                                </Grid>
-                            </StackPanel>
+                                            Minimum="0" Maximum="1000"
+                                            TickFrequency="50" IsSnapToTickEnabled="True"
+                                            VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
-            <!-- Music Wave (phone sync) -->
+            <!-- ===================== Music Wave ===================== -->
             <TabItem Style="{StaticResource SettingsTabItemStyle}">
-                <TabItem.Header><TextBlock><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/music.png" Width="20" Height="20" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Music Wave"/></TextBlock></TabItem.Header>
-                <ScrollViewer VerticalScrollBarVisibility="Hidden"
-                              PanningMode="VerticalOnly"
-                              CanContentScroll="False"
-                              PreviewMouseWheel="ScrollViewer_PreviewMouseWheel">
-                    <StackPanel>
-                        <!-- On/off -->
-                        <Border Background="{StaticResource CardBackgroundBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="20"
-                                Margin="0,0,0,15">
-                            <StackPanel>
-                                <TextBlock
-                                           Style="{StaticResource SectionHeaderStyle}"
-                                           FontSize="15"
-                                           Margin="0,0,0,15"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/phone.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Music Sync"/></TextBlock>
-                                <CheckBox x:Name="MusicSyncEnabledCheckBox"
-                                          Content="Let my phone download songs over Wi-Fi"
-                                          Style="{StaticResource ModernCheckBoxStyle}"/>
-                                <TextBlock Text="Pair your phone from the tray menu → Pair Phone…"
-                                           FontSize="11"
-                                           TextWrapping="Wrap"
-                                           Foreground="{StaticResource TextSecondaryBrush}"
-                                           Margin="32,5,0,0"/>
-                            </StackPanel>
-                        </Border>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/Assets/Icons/music.png" Style="{StaticResource NavIconStyle}"/>
+                        <TextBlock Text="Music Wave" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <ScrollViewer Style="{StaticResource PageScrollStyle}" PreviewMouseWheel="ScrollViewer_PreviewMouseWheel">
+                    <StackPanel Style="{StaticResource PageStyle}">
+                        <TextBlock Text="Music Wave" Style="{StaticResource PageTitleStyle}"/>
 
-                        <!-- Music folder -->
-                        <Border Background="{StaticResource CardBackgroundBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="20"
-                                Margin="0,0,0,15">
-                            <StackPanel>
-                                <TextBlock
-                                           Style="{StaticResource SectionHeaderStyle}"
-                                           FontSize="15"
-                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/headphones.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Music Folder"/></TextBlock>
-                                <TextBlock Text="Songs in this folder are copied to the phone:"
-                                           Style="{StaticResource LabelStyle}"/>
+                        <!-- On/off -->
+                        <Border Style="{StaticResource SettingCardStyle}">
+                            <CheckBox x:Name="MusicSyncEnabledCheckBox" Style="{StaticResource ModernCheckBoxStyle}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox x:Name="MusicFolderTextBox"
-                                             Grid.Column="0"
-                                             IsReadOnly="True"
-                                             Style="{StaticResource ModernTextBoxStyle}"
-                                             Margin="0,0,10,0"/>
-                                    <Button x:Name="BrowseMusicFolderButton"
-                                            Grid.Column="1"
-                                            Content="Browse..."
-                                            Style="{StaticResource SecondaryButtonStyle}"/>
+                                    <Image Source="/Assets/Icons/phone.png" Style="{StaticResource SettingIconStyle}"/>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="Music sync" Style="{StaticResource RowTitleStyle}"/>
+                                        <TextBlock Text="Let my phone download songs over Wi-Fi. Pair it from the tray menu → Pair Phone…"
+                                                   Style="{StaticResource RowDescriptionStyle}"/>
+                                    </StackPanel>
                                 </Grid>
-                            </StackPanel>
+                            </CheckBox>
+                        </Border>
+
+                        <TextBlock Text="Folders" Style="{StaticResource GroupTitleStyle}"/>
+
+                        <!-- Music folder -->
+                        <Border Style="{StaticResource SettingCardStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Image Source="/Assets/Icons/headphones.png" Style="{StaticResource SettingIconStyle}"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Music folder" Style="{StaticResource RowTitleStyle}"/>
+                                    <TextBox x:Name="MusicFolderTextBox" Style="{StaticResource PathTextStyle}"/>
+                                </StackPanel>
+                                <Button x:Name="BrowseMusicFolderButton" Grid.Column="2"
+                                        Content="Browse…" Margin="16,0,0,0" VerticalAlignment="Center"
+                                        Style="{StaticResource SecondaryButtonStyle}"/>
+                            </Grid>
                         </Border>
 
                         <!-- Backup folder -->
-                        <Border Background="{StaticResource CardBackgroundBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="20"
-                                Margin="0,0,0,15">
-                            <StackPanel>
-                                <TextBlock
-                                           Style="{StaticResource SectionHeaderStyle}"
-                                           FontSize="15"
-                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/backup.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Backup Folder"/></TextBlock>
-                                <TextBlock Text="Where the phone's settings and playlists backup is saved:"
-                                           Style="{StaticResource LabelStyle}"/>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBox x:Name="MusicBackupFolderTextBox"
-                                             Grid.Column="0"
-                                             IsReadOnly="True"
-                                             Style="{StaticResource ModernTextBoxStyle}"
-                                             Margin="0,0,10,0"/>
+                        <Border Style="{StaticResource SettingCardStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Image Source="/Assets/Icons/backup.png" Style="{StaticResource SettingIconStyle}"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Backup folder" Style="{StaticResource RowTitleStyle}"/>
+                                    <TextBox x:Name="MusicBackupFolderTextBox" Style="{StaticResource PathTextStyle}"/>
+                                    <TextBlock x:Name="MusicBackupFolderHint" Style="{StaticResource RowDescriptionStyle}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
                                     <Button x:Name="BrowseMusicBackupFolderButton"
-                                            Grid.Column="1"
-                                            Content="Browse..."
-                                            Style="{StaticResource SecondaryButtonStyle}"
-                                            Margin="0,0,10,0"/>
+                                            Content="Browse…" Margin="0,0,8,0"
+                                            Style="{StaticResource SecondaryButtonStyle}"/>
                                     <Button x:Name="ResetMusicBackupFolderButton"
-                                            Grid.Column="2"
                                             Content="Default"
-                                            ToolTip="Use a folder next to the music folder">
-                                        <Button.Style>
-                                            <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
-                                                <Style.Triggers>
-                                                    <Trigger Property="IsEnabled" Value="False">
-                                                        <Setter Property="Opacity" Value="0.4"/>
-                                                    </Trigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Button.Style>
-                                    </Button>
-                                </Grid>
-                                <TextBlock x:Name="MusicBackupFolderHint"
-                                           FontSize="11"
-                                           TextWrapping="Wrap"
-                                           Foreground="{StaticResource TextSecondaryBrush}"
-                                           Margin="0,8,0,0"/>
-                            </StackPanel>
+                                            ToolTip="Use a folder next to the music folder"
+                                            Style="{StaticResource SecondaryButtonStyle}"/>
+                                </StackPanel>
+                            </Grid>
                         </Border>
 
+                        <TextBlock Text="Connection" Style="{StaticResource GroupTitleStyle}"/>
+
                         <!-- Port -->
-                        <Border Background="{StaticResource CardBackgroundBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="20">
-                            <StackPanel>
-                                <TextBlock
-                                           Style="{StaticResource SectionHeaderStyle}"
-                                           FontSize="15"
-                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/plug.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Connection"/></TextBlock>
-                                <TextBlock Text="Port:"
-                                           Style="{StaticResource LabelStyle}"/>
-                                <TextBox x:Name="MusicSyncPortTextBox"
-                                         Width="120"
-                                         HorizontalAlignment="Left"
+                        <Border Style="{StaticResource SettingCardStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Image Source="/Assets/Icons/plug.png" Style="{StaticResource SettingIconStyle}"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Port" Style="{StaticResource RowTitleStyle}"/>
+                                    <TextBlock Text="Changes apply when this window closes" Style="{StaticResource RowDescriptionStyle}"/>
+                                </StackPanel>
+                                <TextBox x:Name="MusicSyncPortTextBox" Grid.Column="2"
+                                         Width="100" Margin="16,0,0,0" VerticalAlignment="Center"
                                          Style="{StaticResource ModernTextBoxStyle}"/>
-                                <TextBlock Text="Changes apply when this window closes."
-                                           FontSize="11"
-                                           TextWrapping="Wrap"
-                                           Foreground="{StaticResource TextSecondaryBrush}"
-                                           Margin="0,8,0,0"/>
-                            </StackPanel>
+                            </Grid>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
-            <!-- NAS Backup -->
+            <!-- ===================== NAS ===================== -->
             <TabItem Style="{StaticResource SettingsTabItemStyle}">
-                <TabItem.Header><TextBlock><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/nas.png" Width="20" Height="20" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="NAS"/></TextBlock></TabItem.Header>
-                <ScrollViewer VerticalScrollBarVisibility="Hidden"
-                              PanningMode="VerticalOnly"
-                              CanContentScroll="False"
-                              PreviewMouseWheel="ScrollViewer_PreviewMouseWheel">
-                    <StackPanel>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/Assets/Icons/nas.png" Style="{StaticResource NavIconStyle}"/>
+                        <TextBlock Text="NAS" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <ScrollViewer Style="{StaticResource PageScrollStyle}" PreviewMouseWheel="ScrollViewer_PreviewMouseWheel">
+                    <StackPanel Style="{StaticResource PageStyle}">
+                        <TextBlock Text="NAS" Style="{StaticResource PageTitleStyle}"/>
+
+                        <TextBlock Text="Health" Style="{StaticResource GroupTitleStyle}" Margin="2,0,0,8"/>
+
                         <!-- Health monitor -->
-                        <Border Background="{StaticResource CardBackgroundBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="20"
-                                Margin="0,0,0,15">
-                            <StackPanel>
-                                <TextBlock
-                                           Style="{StaticResource SectionHeaderStyle}"
-                                           FontSize="15"
-                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/pulse.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="NAS Monitor"/></TextBlock>
-                                <TextBlock Text="Health report address (https, empty = monitor off):"
-                                           Style="{StaticResource LabelStyle}"/>
-                                <TextBox x:Name="NasStatusUrlTextBox"
+                        <Border Style="{StaticResource SettingCardStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Image Source="/Assets/Icons/pulse.png" Style="{StaticResource SettingIconStyle}"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="NAS monitor" Style="{StaticResource RowTitleStyle}"/>
+                                    <TextBlock Text="Health report address, e.g. https://&lt;nas&gt;.&lt;tailnet&gt;.ts.net:8443/status.txt. Leave empty to turn it off. Applies after the app restarts."
+                                               Style="{StaticResource RowDescriptionStyle}"/>
+                                </StackPanel>
+                                <TextBox x:Name="NasStatusUrlTextBox" Grid.Row="1" Grid.Column="1"
+                                         Margin="0,12,0,0"
                                          Style="{StaticResource ModernTextBoxStyle}"/>
-                                <TextBlock Text="For example https://&lt;nas&gt;.&lt;tailnet&gt;.ts.net:8443/status.txt. Applies after the app restarts."
-                                           FontSize="11"
-                                           TextWrapping="Wrap"
-                                           Foreground="{StaticResource TextSecondaryBrush}"
-                                           Margin="0,8,0,0"/>
-                            </StackPanel>
+                            </Grid>
                         </Border>
 
+                        <TextBlock Text="Backup" Style="{StaticResource GroupTitleStyle}"/>
+
                         <!-- Target -->
-                        <Border Background="{StaticResource CardBackgroundBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="20"
-                                Margin="0,0,0,15">
-                            <StackPanel>
-                                <TextBlock
-                                           Style="{StaticResource SectionHeaderStyle}"
-                                           FontSize="15"
-                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/nas.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Backup Folder on the NAS"/></TextBlock>
-                                <TextBlock Text="Network folder to back up into (empty = backup off):"
-                                           Style="{StaticResource LabelStyle}"/>
-                                <TextBox x:Name="NasBackupTargetTextBox"
+                        <Border Style="{StaticResource SettingCardStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Image Source="/Assets/Icons/nas.png" Style="{StaticResource SettingIconStyle}"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Backup folder on the NAS" Style="{StaticResource RowTitleStyle}"/>
+                                    <TextBlock x:Name="NasBackupTargetHint"
+                                               Text="Use the NAS's Tailscale address, e.g. \\&lt;nas&gt;.&lt;tailnet&gt;.ts.net\personal_folder. Open it once in Explorer and tick “Remember my credentials” — the password stays in Windows, not in this app. Leave empty to turn backup off."
+                                               Style="{StaticResource RowDescriptionStyle}"/>
+                                </StackPanel>
+                                <TextBox x:Name="NasBackupTargetTextBox" Grid.Row="1" Grid.Column="1"
+                                         Margin="0,12,0,0"
                                          Style="{StaticResource ModernTextBoxStyle}"/>
-                                <TextBlock x:Name="NasBackupTargetHint"
-                                           Text="Use the NAS's Tailscale address, e.g. \\&lt;nas&gt;.&lt;tailnet&gt;.ts.net\personal_folder. Open it once in Explorer and tick “Remember my credentials” — the password stays in Windows, not in this app."
-                                           FontSize="11"
-                                           TextWrapping="Wrap"
-                                           Foreground="{StaticResource TextSecondaryBrush}"
-                                           Margin="0,8,0,0"/>
-                            </StackPanel>
+                            </Grid>
                         </Border>
 
                         <!-- Folders -->
-                        <Border Background="{StaticResource CardBackgroundBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="20"
-                                Margin="0,0,0,15">
-                            <StackPanel>
-                                <TextBlock
-                                           Style="{StaticResource SectionHeaderStyle}"
-                                           FontSize="15"
-                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/folders.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Folders to Back Up"/></TextBlock>
-                                <TextBlock Text="Each folder is copied into the NAS folder shown after the arrow. Files deleted here stay on the NAS."
-                                           Style="{StaticResource LabelStyle}"
-                                           TextWrapping="Wrap"/>
-                                <ListBox x:Name="NasBackupFoldersList"
-                                         MinHeight="80"
-                                         Background="{StaticResource BackgroundBrush}"
-                                         Foreground="{StaticResource TextBrush}"
-                                         BorderBrush="{StaticResource BorderBrush}"
-                                         Padding="4"
-                                         Margin="0,0,0,10"/>
-                                <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource SettingCardStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Image Source="/Assets/Icons/folders.png" Style="{StaticResource SettingIconStyle}"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Folders to back up" Style="{StaticResource RowTitleStyle}"/>
+                                    <TextBlock Text="Each folder is copied into the NAS folder shown after the arrow. Files deleted here stay on the NAS."
+                                               Style="{StaticResource RowDescriptionStyle}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
                                     <Button x:Name="AddNasBackupFolderButton"
-                                            Content="Add..."
-                                            Style="{StaticResource SecondaryButtonStyle}"
-                                            Margin="0,0,10,0"/>
+                                            Content="Add…" Margin="0,0,8,0"
+                                            Style="{StaticResource SecondaryButtonStyle}"/>
                                     <Button x:Name="RemoveNasBackupFolderButton"
                                             Content="Remove"
                                             Style="{StaticResource SecondaryButtonStyle}"/>
                                 </StackPanel>
-                            </StackPanel>
+                                <ListBox x:Name="NasBackupFoldersList" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                                         MinHeight="72" Margin="0,12,0,0"
+                                         Style="{StaticResource ModernListBoxStyle}"/>
+                            </Grid>
                         </Border>
 
-                        <!-- Status -->
-                        <Border Background="{StaticResource CardBackgroundBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="20">
-                            <StackPanel>
-                                <TextBlock
-                                           Style="{StaticResource SectionHeaderStyle}"
-                                           FontSize="15"
-                                           Margin="0,0,0,10"><InlineUIContainer BaselineAlignment="Center"><Image Source="/Assets/Icons/clock.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/></InlineUIContainer><Run Text="Schedule"/></TextBlock>
-                                <TextBlock Text="Runs once a day at a random hour, or as soon as the PC is on if a day was missed. With backup on, Auto-Clean only deletes screenshots already on the NAS."
-                                           Style="{StaticResource LabelStyle}"
-                                           TextWrapping="Wrap"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
-                                    <Button x:Name="NasBackupNowButton"
-                                            Content="Back up now"
-                                            Style="{StaticResource SecondaryButtonStyle}"
-                                            Margin="0,0,15,0"/>
+                        <!-- Schedule / status -->
+                        <Border Style="{StaticResource SettingCardStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Image Source="/Assets/Icons/clock.png" Style="{StaticResource SettingIconStyle}"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Schedule" Style="{StaticResource RowTitleStyle}"/>
+                                    <TextBlock Text="Runs once a day at a random hour, or as soon as the PC is on if a day was missed. With backup on, Auto-clean only deletes screenshots already on the NAS."
+                                               Style="{StaticResource RowDescriptionStyle}"/>
                                     <TextBlock x:Name="NasBackupStatusText"
-                                               VerticalAlignment="Center"
-                                               TextWrapping="Wrap"
-                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                               Style="{StaticResource RowDescriptionStyle}"
+                                               Foreground="{StaticResource TextBrush}"
+                                               Margin="0,6,0,0"/>
                                 </StackPanel>
-                            </StackPanel>
+                                <Button x:Name="NasBackupNowButton" Grid.Column="2"
+                                        Content="Back up now" Margin="16,0,0,0" VerticalAlignment="Center"
+                                        Style="{StaticResource ModernButtonStyle}"/>
+                            </Grid>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>

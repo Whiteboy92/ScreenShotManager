@@ -1,7 +1,8 @@
 <UserControl x:Class="ScreenShotManager.Shared.Components.CustomTitleBar"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Height="32">
+             Height="32"
+             Loaded="TitleBar_Loaded">
     
     <UserControl.Resources>
         <!-- Title Bar Button Style -->
@@ -22,7 +23,7 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#2E2E2E"/>
+                    <Setter Property="Background" Value="#2D2D2D"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -37,7 +38,7 @@
         </Style>
     </UserControl.Resources>
 
-    <Border Background="#141414" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+    <Border Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -49,33 +50,32 @@
             <Image Grid.Column="0"
                    Source="/Assets/Icons/app.png"
                    Width="18" Height="18"
-                   Margin="10,0,0,0"
+                   Margin="14,0,0,0"
                    VerticalAlignment="Center"
                    RenderOptions.BitmapScalingMode="HighQuality"/>
             
             <!-- Title -->
             <TextBlock Grid.Column="1" 
                        Text="{Binding Title, RelativeSource={RelativeSource AncestorType=UserControl}}" 
-                       Foreground="White" 
-                       FontSize="13"
-                       FontWeight="SemiBold"
+                       Foreground="{StaticResource TextSecondaryBrush}" 
+                       FontSize="12"
                        VerticalAlignment="Center" 
                        HorizontalAlignment="Left"
-                       Margin="10,0,0,0"/>
+                       Margin="12,0,0,0"/>
 
             <!-- Window Control Buttons -->
             <StackPanel Grid.Column="2" Orientation="Horizontal" 
                         WindowChrome.IsHitTestVisibleInChrome="True">
                 <Button Name="BtnMinimize" Content="&#xE921;" ToolTip="Minimize"
-                        Width="45" Height="32"
+                        Width="46" Height="32"
                         Click="BtnMinimize_Click"
                         Style="{StaticResource TitleBarButtonStyle}"/>
                 <Button Name="BtnMaximize" Content="&#xE922;" ToolTip="Maximize"
-                        Width="45" Height="32"
+                        Width="46" Height="32"
                         Click="BtnMaximize_Click"
                         Style="{StaticResource TitleBarButtonStyle}"/>
                 <Button Name="BtnClose" Content="&#xE8BB;" ToolTip="Close"
-                        Width="45" Height="32"
+                        Width="46" Height="32"
                         Click="BtnClose_Click"
                         Style="{StaticResource CloseButtonStyle}"/>
             </StackPanel>

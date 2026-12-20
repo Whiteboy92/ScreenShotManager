@@ -8,10 +8,10 @@
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
         Background="{StaticResource BackgroundBrush}"
+        FontFamily="{StaticResource UiFont}"
+        TextOptions.TextFormattingMode="Display"
         WindowStyle="None"
         AllowsTransparency="False"
-        BorderBrush="{StaticResource BorderBrush}"
-        BorderThickness="1"
         Icon="/Icon/app.ico">
 
     <WindowChrome.WindowChrome>
@@ -28,16 +28,20 @@
 
         <components:CustomTitleBar Grid.Row="0" Title="Pair Phone"/>
 
-        <StackPanel Grid.Row="1" Margin="25,15,25,25">
-            <TextBlock Text="Scan with the music player app"
-                       Style="{StaticResource SectionHeaderStyle}"
-                       FontSize="18"
+        <StackPanel Grid.Row="1" Margin="24,8,24,24">
+            <TextBlock Text="Pair your phone"
+                       Style="{StaticResource PageTitleStyle}"
                        HorizontalAlignment="Center"
-                       Margin="0,0,0,15"/>
+                       Margin="0,0,0,4"/>
+            <TextBlock Text="Scan this code with the music player app"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       FontSize="13"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,16"/>
 
             <!-- QR codes need a light quiet zone to scan reliably, hence the white card. -->
             <Border Background="White"
-                    CornerRadius="8"
+                    CornerRadius="12"
                     Padding="12"
                     HorizontalAlignment="Center">
                 <Image x:Name="QrImage"
@@ -51,34 +55,24 @@
                        HorizontalAlignment="Center"
                        Margin="0,8,0,0"/>
 
-            <Border Background="{StaticResource CardBackgroundBrush}"
-                    BorderBrush="{StaticResource BorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="15"
-                    Margin="0,12,0,0">
+            <Border Style="{StaticResource SettingCardStyle}" Margin="0,16,0,4">
                 <StackPanel>
-                    <TextBlock Text="Address" Style="{StaticResource LabelStyle}"/>
+                    <TextBlock Text="Address" Style="{StaticResource LabelStyle}" Margin="0,0,0,2"/>
                     <TextBlock x:Name="EndpointText"
                                Foreground="{StaticResource TextBrush}"
                                FontSize="13"
                                TextWrapping="Wrap"
                                Margin="0,0,0,10"/>
-                    <TextBlock Text="Library" Style="{StaticResource LabelStyle}"/>
+                    <TextBlock Text="Library" Style="{StaticResource LabelStyle}" Margin="0,0,0,2"/>
                     <TextBlock x:Name="LibraryText"
                                Foreground="{StaticResource TextBrush}"
                                FontSize="13"/>
                 </StackPanel>
             </Border>
 
-            <Border Background="{StaticResource CardBackgroundBrush}"
-                    BorderBrush="{StaticResource BorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="15,10"
-                    Margin="0,10,0,0">
+            <Border Style="{StaticResource SettingCardStyle}">
                 <StackPanel>
-                    <TextBlock Text="Paired phones" Style="{StaticResource LabelStyle}"/>
+                    <TextBlock Text="Paired phones" Style="{StaticResource RowTitleStyle}" Margin="0,0,0,6"/>
                     <TextBlock x:Name="NoDevicesText"
                                Text="None yet"
                                Foreground="{StaticResource TextSecondaryBrush}"
@@ -107,14 +101,12 @@
                                                 Content="Backup…"
                                                 Tag="{Binding Id}"
                                                 Click="OnBackupClick"
-                                                Padding="10,4"
                                                 Margin="0,0,6,0"
                                                 Style="{StaticResource SecondaryButtonStyle}"/>
                                         <Button Grid.Column="2"
                                                 Content="Remove"
                                                 Tag="{Binding Id}"
                                                 Click="OnRemoveDeviceClick"
-                                                Padding="10,4"
                                                 Style="{StaticResource SecondaryButtonStyle}"/>
                                     </Grid>
                                 </DataTemplate>
@@ -128,7 +120,7 @@
                        FontSize="11"
                        Foreground="{StaticResource TextSecondaryBrush}"
                        TextWrapping="Wrap"
-                       Margin="0,12,0,12"/>
+                       Margin="2,12,2,16"/>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                 <!-- For the Android emulator (shares the PC clipboard) or sending the code to the phone. -->
